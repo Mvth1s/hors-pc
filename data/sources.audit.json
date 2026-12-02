@@ -1,5 +1,5 @@
 {
-  "checked_at": "2026-11-01",
+  "checked_at": "2026-12-02",
   "schema": 1,
   "sources": {
     "amazon": {
@@ -430,7 +430,7 @@
         "status": 200
       },
       "robots": {
-        "rules": "3b6a455b4180f459",
+        "rules": "ed9bf2e8c79ff8a8",
         "status": 200,
         "verdicts": {
           "/": "autorisé"
@@ -594,26 +594,26 @@
     },
     "rakuten": {
       "home": {
-        "blocked": null,
-        "status": "non demandé (bloqué)"
+        "blocked": false,
+        "status": 200
       },
       "robots": {
         "rules": null,
-        "status": 403,
+        "status": 200,
         "verdicts": {
-          "/": "non vérifiable"
+          "/": "autorisé"
         }
       },
       "tdm": {
         "header": null,
         "meta": null,
-        "tdmrep": "non demandé"
+        "tdmrep": "200, pas un fichier TDMRep"
       },
       "terms": {
         "https://fr.shopping.rakuten.com/newhelp/conditions-generales-dutilisation": {
-          "clauses": null,
+          "clauses": 0,
           "hash": null,
-          "status": "non demandé (bloqué)"
+          "status": 200
         }
       }
     },
