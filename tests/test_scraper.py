@@ -1199,3 +1199,13 @@ def test_categorie_prefere_le_physique_avec_offre(fetcher: Fetcher) -> None:
     discovered = empty()
     Scraper({"leclerc": True}, fetcher).run([MKW], {}, discovered, TODAY)
     assert discovered["games"]["mario-kart-world"]["switch2"]["sources"] == {"leclerc": ok}
+
+
+def test_leclerc_marketplace_seule_vaut_rupture_de_l_enseigne() -> None:
+    """Constaté le 14/12/2026 : quand E.Leclerc ne vend plus le jeu, son `Offer` n'a plus de
+    prix et seule l'`AggregateOffer` de la marketplace reste (prix plancher 0). Pas de prix
+    relevé, et ce n'est pas « vendeurs tiers seulement » : l'offre de l'enseigne existe, vide."""
+    product = src.parse_leclerc(page("leclerc_marketplace_seule.html"))
+    assert product.price is None
+    assert not product.third_party_only
+    assert product.eans == {"3700664531243"}

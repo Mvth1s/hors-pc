@@ -91,7 +91,9 @@ microsoft-store:
 rakuten:
   name: Rakuten France
   status: exclue
-  reason: non vérifiable (CGU en 403)
+  # Marketplace fermée le 30/09/2026 (page d'accueil « Merci pour cette aventure ») : le
+  # robots.txt devenu permissif (audit du 02/12/2026) ne rouvre rien, il n'y a plus d'offre.
+  reason: marketplace fermée le 30/09/2026
   home: https://fr.shopping.rakuten.com/
   terms: ["https://fr.shopping.rakuten.com/newhelp/conditions-generales-dutilisation"]
 
