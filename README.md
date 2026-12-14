@@ -366,15 +366,15 @@ Sont refusés à la validation, avec un message explicite : les marketplaces (`r
 4. Sans relevé récent : le relevé le plus récent, marqué `stale: true` (« Prix à vérifier » sur le site).
 5. Égalité : relevé le plus récent, puis ordre alphabétique du marchand.
 
-`discount_pct` = `round(100 × (1 − price / launch_price))`, port exclu ; `null` sans prix de lancement. Le badge n'est affiché que si la réduction est positive.
+`discount_pct` = `round(100 × (1 − price / launch_price))`, port exclu, quel que soit `launch_price_kind` ; `null` sans prix de lancement. Le badge n'est affiché que si la réduction est positive.
 
-## Schéma de `site/data.json` (v7)
+## Schéma de `site/data.json` (v8)
 
 Montants en centimes (entiers), dates ISO 8601, horodatages UTC (`Z`). Le formatage (`53,30 €`, `JJ/MM/AAAA`) est fait par le front. Le modèle de référence est `DataFile` dans `src/horspc/models.py`.
 
 ```json
 {
-  "schema_version": 7,
+  "schema_version": 8,
   "generated_at": "2026-10-26T06:17:42Z",
   "currency": "EUR",
   "games": [
@@ -386,6 +386,7 @@ Montants en centimes (entiers), dates ISO 8601, horodatages UTC (`Z`). Le format
       "release_date": "2024-09-06",
       "release_date_source": "igdb",
       "launch_price_cents": 6999,
+      "launch_price_kind": "manual",
       "igdb_id": 255340,
       "igdb_url": "https://www.igdb.com/games/astro-bot",
       "igdb_fetched_at": "2026-10-26T06:17:40Z",
@@ -428,6 +429,7 @@ Montants en centimes (entiers), dates ISO 8601, horodatages UTC (`Z`). Le format
 - L'identifiant de la plateforme PC n'est pas codé en dur : il est lu via l'endpoint `platforms` d'IGDB (slug `win`).
 - Si IGDB est injoignable, les champs IGDB (dont `igdb_fetched_at`) sont repris du `data.json` précédent ; le build n'échoue pas.
 - `editions[].sold_digital` / `editions[].listed_physical` : preuves IGDB tirées d'`external_games` pour la plateforme de l'édition (vente sur un store officiel ou Amazon au format Digital ; entrée au format Physical). Le badge « Physique et numérique » n'est affiché que si `sold_digital` est vrai **et** qu'une preuve physique existe (`listed_physical`, ou une offre `physical` relevée ; une `code_box` ne compte pas). Aucun autre badge de format (jamais « Numérique uniquement » ni « Physique uniquement ») : l'absence d'une entrée IGDB ne prouve pas l'absence d'une édition. Champs ajoutés en v5 avec `false` par défaut.
+- `launch_price_kind` (v8) : origine de `launch_price_cents`, `null` si et seulement s'il est `null`. `manual` : `launch_price` de `games.yaml` (avec sa source), seul présenté comme « Prix de lancement » ; sinon, déduit des relevés par `prices/launch.py` : `list_price`, prix barré publié par un marchand dans son JSON-LD (`priceSpecification` de type `StrikethroughPrice` ou `ListPrice`, le plus récent ; aucune source active ne le publie au 14/12/2026), affiché « Prix de référence (marchand) » ; à défaut `first_seen`, premier prix physique neuf relevé au plus 30 jours après la sortie (le moins cher ce jour-là), affiché « Prix relevé à la sortie ». Un jeu sorti avant le premier relevé (24/10/2026) n'en a donc pas, et le site n'affiche alors aucun prix de lancement. Un `data.json` v7 est migré à la lecture (`manual` si un prix existe), comme un v6 (chaîne v6 → v7 → v8).
 - `origin` (v7) : `curated` pour un jeu de `games.yaml`, `discovered` pour un jeu de la [découverte automatique](#découverte-automatique-du-catalogue). Un `data.json` précédent en v6 est migré à la lecture (`origin: curated`, tous ses jeux venant de `games.yaml`), avec une ligne INFO : le `data.json` versionné reste ainsi lisible par le build hors ligne du push jusqu'au build complet suivant. Toute autre version est refusée.
 - `editions` (v6) : une par console, avec son offre (`null` sans relevé) et ses preuves de format ; `platforms` en est dérivé (filtres) ; `best_offer` est la meilleure offre toutes éditions, avec sa `platform` : à jour avant « Prix à vérifier », puis physique, boîte avec code, démat, puis prix port compris.
 - `offer.seller` : vendeur professionnel d'une place de marché (« ShopVite » sur Pixmania), `null` quand l'enseigne vend elle-même ; `offer.source` : `scraped` (relevé automatique) ou `manual` (correction d'urgence). Ajoutés en v5.

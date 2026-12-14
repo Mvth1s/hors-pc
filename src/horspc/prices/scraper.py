@@ -94,8 +94,9 @@ def write_history(path: Path, history: Iterable[ScrapedObservation]) -> None:
     latest: dict[tuple[str, str, str, date], ScrapedObservation] = {}
     for obs in history:
         latest[(obs.slug, obs.platform, obs.merchant, obs.observed_at)] = obs
+    # list_price absent (cas courant) : champ omis, pour ne pas réécrire tout l'historique.
     lines = [
-        o.model_dump_json()
+        o.model_dump_json(exclude=None if o.list_price else {"list_price"})
         for o in sorted(
             latest.values(), key=lambda o: (o.observed_at, o.slug, o.platform, o.merchant)
         )
@@ -291,6 +292,7 @@ class Scraper:
                 url=url,
                 ean=next(iter(sorted(page.eans & set(entry["eans"]))), None),
                 observed_at=today,
+                list_price=page.list_price if page.list_price and page.list_price > 0 else None,
             )
         except ValidationError as exc:
             self.fetcher.record(source, "rejected", url, str(exc.errors()[0]["msg"]))

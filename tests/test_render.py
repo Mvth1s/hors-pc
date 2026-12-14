@@ -194,6 +194,7 @@ def game(
         "release_date": "2024-09-06",
         "release_date_source": "igdb",
         "launch_price_cents": 6999,
+        "launch_price_kind": "manual",
         "igdb_id": 1,
         "igdb_url": "https://www.igdb.com/games/x",
         "igdb_fetched_at": "2026-10-26T06:00:00Z",
@@ -664,3 +665,22 @@ def test_rupture_et_offre_incompatibles() -> None:
                 "out_of_stock": {"merchant": "E.Leclerc", "observed_at": "2026-10-25"},
             }
         )
+
+
+@pytest.mark.parametrize(
+    ("kind", "short", "label"),
+    [
+        ("manual", "Lancement", "Prix de lancement"),
+        ("first_seen", "À la sortie", "Prix relevé à la sortie"),
+        ("list_price", "Prix de référence", "Prix de référence (marchand)"),
+    ],
+)
+def test_libelle_selon_origine_du_prix_de_lancement(
+    site: Path, kind: str, short: str, label: str
+) -> None:
+    fresh = offer(date(2026, 10, 20), stale=False)
+    render(site, [game("abba", offer=fresh, launch_price_kind=kind)])
+    index = (site / "index.html").read_text(encoding="utf-8")
+    assert f'<span class="was">{short} <s>' in card(index, "Abba")
+    page = (site / "jeux" / "abba" / "index.html").read_text(encoding="utf-8")
+    assert f"<dt>{label}</dt>" in page

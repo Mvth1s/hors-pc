@@ -25,7 +25,7 @@ from horspc.models import (
     ScrapedObservation,
     to_cents,
 )
-from horspc.prices import ManualPriceProvider, Offer, PriceProvider, scraper
+from horspc.prices import ManualPriceProvider, Offer, PriceProvider, launch, scraper
 from horspc.prices.fetch import Fetcher
 from horspc.prices.selection import edition_offer_key
 from horspc.prices.trust import PLATFORMS
@@ -80,13 +80,25 @@ def merge_catalog(
     )
 
 
-# Seule migration admise : v6 → v7 ajoute `origin`, tous les jeux d'un data.json v6 étant curés.
-MIGRATABLE_VERSION = 6
-
-
 def _migrate_v6(raw: dict[str, Any]) -> dict[str, Any]:
+    """v6 → v7 : ajoute `origin`, tous les jeux d'un data.json v6 étant curés."""
     games = [{**g, "origin": "curated"} if isinstance(g, dict) else g for g in raw["games"]]
     return {**raw, "schema_version": 7, "games": games}
+
+
+def _migrate_v7(raw: dict[str, Any]) -> dict[str, Any]:
+    """v7 → v8 : ajoute `launch_price_kind`, un prix de lancement v7 venant de games.yaml."""
+    games = [
+        {**g, "launch_price_kind": None if g.get("launch_price_cents") is None else "manual"}
+        if isinstance(g, dict)
+        else g
+        for g in raw["games"]
+    ]
+    return {**raw, "schema_version": 8, "games": games}
+
+
+# Migrations admises, appliquées en chaîne jusqu'au schéma courant.
+MIGRATIONS = {6: _migrate_v6, 7: _migrate_v7}
 
 
 class PreviousDataError(Exception):
@@ -107,10 +119,12 @@ def load_previous(path: Path) -> DataFile | None:
         raise PreviousDataError(f"{path} n'est pas un JSON valide : {exc}") from exc
     expected = DataFile.model_fields["schema_version"].default
     version = raw.get("schema_version") if isinstance(raw, dict) else None
-    if version == MIGRATABLE_VERSION and isinstance(raw.get("games"), list):
-        raw = _migrate_v6(raw)
-        version = expected
-        log.info("%s en schema_version 6 : migré en %d (origin: curated)", path, expected)
+    if version in MIGRATIONS and isinstance(raw.get("games"), list):
+        start = version
+        while version in MIGRATIONS:
+            raw = MIGRATIONS[version](raw)
+            version = raw["schema_version"]
+        log.info("%s en schema_version %d : migré en %d", path, start, version)
     if version != expected:
         raise PreviousDataError(
             f"{path} est en schema_version {version!r}, {expected} attendu : "
@@ -132,6 +146,7 @@ def build_data(
     cover_ids: dict[str, str | None] | None = None,
     screen_ids: dict[str, tuple[str, ...]] | None = None,
     ruptures: dict[tuple[str, str], tuple[str, date]] | None = None,
+    scraped: Iterable[ScrapedObservation] = (),
 ) -> DataFile:
     """Assemble et valide le contenu de data.json.
 
@@ -143,6 +158,7 @@ def build_data(
     source et la date d'une fiche trouvée sans offre en ligne (affichée sans autre offre).
     """
     ruptures = ruptures or {}
+    scraped = list(scraped)
     cover_ids = cover_ids or {}
     screen_ids = screen_ids or {}
     games = []
@@ -154,6 +170,7 @@ def build_data(
             "origin": "discovered" if game.slug in catalog.discovered else "curated",
             "platforms": game.platforms,
             "launch_price_cents": _cents(game.launch_price),
+            "launch_price_kind": None if game.launch_price is None else "manual",
             **_cover_fields(game.slug, cover_ids.get(game.slug)),
             **_igdb_fields(info, previous.get(game.slug), now),
             "screenshots": [
@@ -170,6 +187,11 @@ def build_data(
         if game.release_date_override is not None:
             entry["release_date"] = game.release_date_override.date
             entry["release_date_source"] = "manual"
+        if game.launch_price is None:
+            found = launch.infer(game.slug, game.platforms, entry["release_date"], scraped)
+            if found is not None:
+                entry["launch_price_cents"] = to_cents(found.amount)
+                entry["launch_price_kind"] = found.kind
         prev = previous.get(game.slug)
         editions = []
         for platform in game.platforms:
@@ -323,6 +345,7 @@ def run(
         scraper.out_of_stock(
             discovered if discovered is not None else scraper.load_discovered(discovered_path)
         ),
+        history,
     )
     write_data(data, output_path)
     if discovered is not None:
