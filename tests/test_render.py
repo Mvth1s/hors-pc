@@ -195,6 +195,7 @@ def game(
         "release_date_source": "igdb",
         "launch_price_cents": 6999,
         "launch_price_kind": "manual",
+        "summary_fr": None,
         "igdb_id": 1,
         "igdb_url": "https://www.igdb.com/games/x",
         "igdb_fetched_at": "2026-10-26T06:00:00Z",

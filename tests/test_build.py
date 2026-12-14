@@ -652,7 +652,7 @@ def test_build_complet_avec_decouverte(
     found = [discovered("ghost-of-yotei", 250634), discovered("en-attente", 152063)]
     calls = []
 
-    def fake_refresh(igdb, bot, curated, previous, excluded, now, max_new, cache):
+    def fake_refresh(igdb, bot, curated, previous, excluded, now, max_new, cache, wikidata):
         calls.append(([c.slug for c in curated], previous, excluded, max_new))
         result = discovery.Result([], Counter(), {}, set(), set(), Counter(), [], {}, [])
         result.suspects = {250634: ["Ghost of Yōtei Plus (igdb 9)"]}
@@ -710,6 +710,7 @@ def test_data_json_v6_migre_en_v8(workdir: Path, caplog: pytest.LogCaptureFixtur
     for game in raw["games"]:
         del game["origin"]
         del game["launch_price_kind"]
+        del game["summary_fr"]
     (workdir / "data.json").write_text(json.dumps(raw), encoding="utf-8")
     migrated = build.load_previous(workdir / "data.json")
     assert migrated is not None and migrated.schema_version == 8
@@ -727,6 +728,7 @@ def test_data_json_v7_migre_en_v8(workdir: Path) -> None:
     raw["schema_version"] = 7
     for game in raw["games"]:
         del game["launch_price_kind"]
+        del game["summary_fr"]
     (workdir / "data.json").write_text(json.dumps(raw), encoding="utf-8")
     migrated = build.load_previous(workdir / "data.json")
     assert migrated is not None and migrated.schema_version == 8

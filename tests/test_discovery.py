@@ -346,6 +346,7 @@ def test_filtre_pc_types_curation_et_exclusions(igdb: IgdbClient, api: respx.Moc
     )
     assert report["title_sources"] == {
         "localisation_eu": 1,
+        "titre_wikidata": 0,
         "nom_leclerc": 0,
         "titre_francais_igdb": 1,
         "nom_igdb": 0,
@@ -554,6 +555,14 @@ def test_titre_par_priorite() -> None:
         "Pokémon Bouclier (EU)",
         "localisation_eu",
     )
+    # Libellé français Wikidata (#8) : après la localisation Europe, avant le nom Leclerc.
+    leclerc = ident("leclerc", "Pokémon Bouclier")
+    assert title(found, "Bouclier (EU)", indexed, {}, "Pokémon Bouclier")[1] == "localisation_eu"
+    assert title(found, None, indexed, leclerc, "Pokémon : Bouclier")[:2] == (
+        "Pokémon : Bouclier",
+        "titre_wikidata",
+    )
+    assert title(found, None, indexed, leclerc, "POKÉMON BOUCLIER")[1] == "nom_leclerc"
     # Nom alternatif rapproché d'un produit Leclerc, différent du nom principal.
     assert title(found, None, indexed, ident("leclerc", "Pokémon Bouclier"))[:2] == (
         "Pokémon Bouclier",

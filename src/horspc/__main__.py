@@ -71,6 +71,8 @@ def cmd_build(args: argparse.Namespace) -> int:
                 max_new=args.max_new,
                 discovery_cache_path=build.DISCOVERY_CACHE_PATH,
                 coverage_path=build.COVERAGE_PATH,
+                translations_path=build.TRANSLATIONS_PATH,
+                wikidata_path=build.WIKIDATA_PATH,
             )
         except ValidationError as exc:
             print(f"Validation refusée, data.json non écrit :\n{exc}", file=sys.stderr)
