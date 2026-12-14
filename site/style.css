@@ -310,3 +310,13 @@ html:not(.js) .hp .toolbar,html:not(.js) .hp #theme-toggle{display:none}
 .hp .editions td[data-label]::before{content:attr(data-label) " : ";color:var(--muted)}
 .hp .editions td:last-child{padding-top:8px}
 }
+/* Historique des prix (render.py, _history_section) et badge « Plus bas historique ». */
+.hp .status.low{background:var(--ok);color:var(--surface)}
+.hp .price-chart{margin:0 0 12px}
+.hp .price-chart svg{display:block;width:100%;height:auto;max-width:640px;font-size:12px;fill:var(--muted)}
+.hp .price-chart polyline{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.hp .price-chart circle{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+.hp .price-chart .axis{stroke:var(--line);stroke-width:1}
+.hp .price-chart figcaption{font-size:12px;color:var(--muted);margin-top:6px}
+.hp table.history{border-collapse:collapse;margin-top:8px;font-variant-numeric:tabular-nums}
+.hp table.history th,.hp table.history td{padding:4px 16px 4px 0;text-align:left;border-bottom:1px solid var(--line)}

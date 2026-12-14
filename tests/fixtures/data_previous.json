@@ -36,7 +36,8 @@
       ],
       "best_offer": null,
       "launch_price_kind": "manual",
-      "summary_fr": null
+      "summary_fr": null,
+      "price_history": []
     },
     {
       "slug": "saros",
@@ -71,7 +72,8 @@
       ],
       "best_offer": null,
       "launch_price_kind": null,
-      "summary_fr": null
+      "summary_fr": null,
+      "price_history": []
     }
   ]
 }

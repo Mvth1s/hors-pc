@@ -4,6 +4,7 @@ import html
 import json
 import re
 import shutil
+import xml.etree.ElementTree as ET
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -196,6 +197,7 @@ def game(
         "launch_price_cents": 6999,
         "launch_price_kind": "manual",
         "summary_fr": None,
+        "price_history": [],
         "igdb_id": 1,
         "igdb_url": "https://www.igdb.com/games/x",
         "igdb_fetched_at": "2026-10-26T06:00:00Z",
@@ -685,3 +687,79 @@ def test_libelle_selon_origine_du_prix_de_lancement(
     assert f'<span class="was">{short} <s>' in card(index, "Abba")
     page = (site / "jeux" / "abba" / "index.html").read_text(encoding="utf-8")
     assert f"<dt>{label}</dt>" in page
+
+
+def weekly(*prices: int, last: date = date(2026, 10, 19)) -> list[dict[str, Any]]:
+    """Historique hebdomadaire se terminant à `last`."""
+    n = len(prices)
+    return [
+        {"date": (last - timedelta(days=7 * (n - 1 - i))).isoformat(), "price_cents": p}
+        for i, p in enumerate(prices)
+    ]
+
+
+def test_courbe_et_tableau_des_releves(site: Path) -> None:
+    day = date(2026, 10, 19)
+    history = weekly(5999, 5499, 4999)
+    render(site, [game("abba", offer=offer(day, stale=False, price=4999), price_history=history)])
+    page = (site / "jeux" / "abba" / "index.html").read_text(encoding="utf-8")
+    assert '<h2 id="historique">Historique des prix</h2>' in page
+    chart = re.search(r'<figure class="price-chart">.*?</figure>', page, re.S).group(0)
+    assert chart.count("<circle") == 3
+    assert "plus bas 49,99" in page and "plus haut 59,99" in page
+    assert "<tr><td>19/10/2026</td><td>49,99" in page  # tableau, plus récent d'abord
+
+
+def test_pas_de_courbe_avec_un_seul_releve(site: Path) -> None:
+    day = date(2026, 10, 19)
+    render(site, [game("abba", offer=offer(day, stale=False), price_history=weekly(5330))])
+    assert "historique" not in (site / "jeux" / "abba" / "index.html").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("prices", "stale", "expected"),
+    [
+        ((5999, 5499, 5299, 4999), False, True),
+        ((5999, 4499, 5299, 4999), False, False),  # 44,99 € déjà vu
+        ((5999, 5499, 4999), False, False),  # trop peu de relevés
+        ((5999, 5499, 5299, 4999), True, False),  # offre à vérifier
+        ((4999, 4999, 4999, 4999), False, False),  # prix stable : pas un plus bas
+    ],
+)
+def test_badge_plus_bas_historique(site: Path, prices, stale: bool, expected: bool) -> None:
+    day = date(2026, 10, 19)
+    fresh = offer(day, stale=stale, price=prices[-1])
+    render(site, [game("abba", offer=fresh, price_history=weekly(*prices))])
+    index = (site / "index.html").read_text(encoding="utf-8")
+    assert ("Plus bas historique" in card(index, "Abba")) is expected
+
+
+def test_flux_rss_des_baisses(site: Path) -> None:
+    day = date(2026, 10, 19)
+    render(
+        site,
+        [
+            game(
+                "baisse",
+                offer=offer(day, stale=False, price=4999),
+                price_history=weekly(5999, 4999),
+            ),
+            game(
+                "hausse",
+                offer=offer(day, stale=False, price=5999),
+                price_history=weekly(4999, 5999),
+            ),
+            game(
+                "ancienne",
+                offer=offer(day, stale=False, price=3999),
+                price_history=weekly(4999, 3999, last=date(2026, 9, 1)),
+            ),
+        ],
+    )
+    feed = (site / "baisses.xml").read_text(encoding="utf-8")
+    ET.fromstring(feed)  # XML bien formé
+    assert feed.count("<item>") == 1
+    assert "Baisse : 49,99\u00a0€ au lieu de 59,99\u00a0€" in feed
+    assert '<guid isPermaLink="false">baisse-2026-10-19</guid>' in feed
+    index = (site / "index.html").read_text(encoding="utf-8")
+    assert 'type="application/rss+xml"' in index and 'href="baisses.xml"' in index

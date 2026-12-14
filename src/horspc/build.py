@@ -26,6 +26,7 @@ from horspc.models import (
     to_cents,
 )
 from horspc.prices import ManualPriceProvider, Offer, PriceProvider, launch, scraper
+from horspc.prices import history as price_history
 from horspc.prices.fetch import Fetcher
 from horspc.prices.selection import edition_offer_key
 from horspc.prices.trust import PLATFORMS
@@ -91,12 +92,13 @@ def _migrate_v6(raw: dict[str, Any]) -> dict[str, Any]:
 
 def _migrate_v7(raw: dict[str, Any]) -> dict[str, Any]:
     """v7 → v8 : ajoute `launch_price_kind` (un prix de lancement v7 vient de games.yaml) et
-    `summary_fr` (aucune traduction en v7)."""
+    `summary_fr` (aucune traduction en v7) et `price_history` (vide, rempli au build suivant)."""
     games = [
         {
             **g,
             "launch_price_kind": None if g.get("launch_price_cents") is None else "manual",
             "summary_fr": None,
+            "price_history": [],
         }
         if isinstance(g, dict)
         else g
@@ -180,6 +182,10 @@ def build_data(
             "platforms": game.platforms,
             "launch_price_cents": _cents(game.launch_price),
             "launch_price_kind": None if game.launch_price is None else "manual",
+            "price_history": [
+                {"date": day, "price_cents": cents}
+                for day, cents in price_history.daily_lows(game.slug, game.platforms, scraped)
+            ],
             **_cover_fields(game.slug, cover_ids.get(game.slug)),
             **_igdb_fields(info, previous.get(game.slug), now),
             "screenshots": [

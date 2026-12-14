@@ -8,7 +8,8 @@ import html
 import json
 import re
 import shutil
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, time, timedelta
+from email.utils import format_datetime
 from pathlib import Path
 from typing import Any
 from xml.sax.saxutils import escape as xml_escape
@@ -122,6 +123,61 @@ def render_site(data: DataFile, site_dir: Path, redirects: dict[str, str] | None
                 shutil.rmtree(directory)
 
     (site_dir / "sitemap.xml").write_text(_sitemap(lastmod), encoding="utf-8")
+    (site_dir / FEED).write_text(price_drops_feed(games, data.generated_at), encoding="utf-8")
+
+
+# --- Flux RSS des baisses de prix ---------------------------------------------------
+
+FEED = "baisses.xml"
+# Une baisse reste dans le flux tant que son relevé a moins de FEED_DAYS jours.
+FEED_DAYS = 14
+
+
+def price_drops(games: list[GameOut], today: date) -> list[tuple[GameOut, int, int, date]]:
+    """(jeu, ancien prix, nouveau prix, date) : dernier relevé plus bas que le précédent,
+    relevé de moins de FEED_DAYS jours, offre retenue à jour. Plus récentes d'abord."""
+    drops = []
+    for game in games:
+        points = game.price_history
+        offer = game.best_offer
+        if len(points) < 2 or offer is None or offer.stale:
+            continue
+        before, after = points[-2], points[-1]
+        if after.price_cents < before.price_cents and (today - after.date).days < FEED_DAYS:
+            drops.append((game, before.price_cents, after.price_cents, after.date))
+    return sorted(drops, key=lambda d: (-d[3].toordinal(), d[2] - d[1], d[0].slug))
+
+
+def price_drops_feed(games: list[GameOut], generated: datetime) -> str:
+    """RSS 2.0 : une entrée par baisse (guid stable : slug et date du relevé)."""
+    items = []
+    for game, before, after, day in price_drops(games, generated.date()):
+        url = f"{SITE_URL}{GAMES_DIR}/{game.slug}/"
+        title = f"{game.title} : {_euros(after)} au lieu de {_euros(before)}"
+        description = (
+            f"Plus bas prix physique neuf relevé le {_fr(day)} : {_euros(after)} "
+            f"(relevé précédent : {_euros(before)}, -{_euros(before - after)})."
+        )
+        published = datetime.combine(day, time(6, 0), tzinfo=UTC)
+        items.append(
+            "<item>"
+            f"<title>{_e(title)}</title><link>{url}</link>"
+            f'<guid isPermaLink="false">{game.slug}-{day.isoformat()}</guid>'
+            f"<pubDate>{format_datetime(published, usegmt=True)}</pubDate>"
+            f"<description>{_e(description)}</description>"
+            "</item>"
+        )
+    built = format_datetime(generated.astimezone(UTC), usegmt=True)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>'
+        "<title>HorsPC : baisses de prix</title>"
+        f"<link>{SITE_URL}</link>"
+        f'<atom:link href="{SITE_URL}{FEED}" rel="self" type="application/rss+xml"/>'
+        "<description>Jeux console absents du PC dont le prix le plus bas relevé en France "
+        "vient de baisser.</description><language>fr-FR</language>"
+        f"<lastBuildDate>{built}</lastBuildDate>{''.join(items)}</channel></rss>\n"
+    )
 
 
 # --- Liens externes ---------------------------------------------------------------
@@ -259,7 +315,13 @@ def _index_head(text: str, games: list[GameOut]) -> str:
             },
         ],
     }
-    return _social(title, description, SITE_URL, None, "website") + "\n" + _jsonld(graph)
+    feed = (
+        f'<link rel="alternate" type="application/rss+xml" title="HorsPC : baisses de prix" '
+        f'href="{FEED}">'
+    )
+    return (
+        _social(title, description, SITE_URL, None, "website") + "\n" + feed + "\n" + _jsonld(graph)
+    )
 
 
 # --- Catalogue ----------------------------------------------------------------------
@@ -488,6 +550,24 @@ def is_upcoming(game: GameOut, today: date) -> bool:
     return game.release_date is not None and game.release_date > today
 
 
+# Relevés (jours) minimum pour parler de « plus bas historique » : en dessous, ce serait le prix
+# d'une ou deux semaines seulement.
+HISTORIC_LOW_MIN_DAYS = 4
+
+
+def historic_low(game: GameOut) -> bool:
+    """Offre retenue à jour, physique, relevée au dernier jour de l'historique, et strictement
+    sous tous les relevés précédents (au moins HISTORIC_LOW_MIN_DAYS jours) : un prix stable
+    depuis le début n'est pas un « plus bas historique »."""
+    offer = game.best_offer
+    points = game.price_history
+    if offer is None or offer.stale or offer.format != "physical":
+        return False
+    if len(points) < HISTORIC_LOW_MIN_DAYS or points[-1].date != offer.observed_at:
+        return False
+    return offer.price_cents < min(p.price_cents for p in points[:-1])
+
+
 def _badges(game: GameOut, today: date) -> str:
     """Statut PC, plus « Sortie le JJ/MM/AAAA » pour un jeu à venir.
 
@@ -497,6 +577,8 @@ def _badges(game: GameOut, today: date) -> str:
     badges = f'<span class="{cls}">{label}</span>'
     if both_formats(game):
         badges += '<span class="status fmt">Physique et numérique</span>'
+    if historic_low(game):
+        badges += '<span class="status low">Plus bas historique</span>'
     if is_upcoming(game, today):
         badges += (
             f'<span class="status soon" data-release="{game.release_date.isoformat()}">'
@@ -620,7 +702,7 @@ def _game_page(template: str, game: GameOut, url: str, generated: date) -> str:
     <dl class="facts">{dl}</dl>
   </section>
 </article>
-{_editions_section(game)}{_summary_section(game)}{_trailer_section(game)}{_gallery_section(game)}</main>"""
+{_editions_section(game)}{_history_section(game)}{_summary_section(game)}{_trailer_section(game)}{_gallery_section(game)}</main>"""
     page = template.replace("<!--horspc:game-head-->", head)
     page = page.replace("<!--horspc:game-main-->", main)
     return _set_footer_date(page, generated)
@@ -693,6 +775,64 @@ def _release_fact(game: GameOut, today: date) -> str:
     if game.release_date is None:
         return "inconnue"
     return _fr(game.release_date) + (" (à venir)" if is_upcoming(game, today) else "")
+
+
+CHART_W, CHART_H, CHART_PAD = 640, 200, 36
+
+
+def _history_section(game: GameOut) -> str:
+    """Courbe SVG du plus bas prix physique neuf par jour (sans JavaScript ni bibliothèque),
+    doublée d'un tableau des relevés pour les lecteurs d'écran et sans CSS."""
+    points = game.price_history
+    if len(points) < 2:
+        return ""
+    prices = [p.price_cents for p in points]
+    low, high = min(prices), max(prices)
+    span = (high - low) or 1
+    first, last = points[0].date.toordinal(), points[-1].date.toordinal()
+    days = (last - first) or 1
+
+    def xy(day: date, cents: int) -> tuple[float, float]:
+        x = CHART_PAD + (day.toordinal() - first) / days * (CHART_W - 2 * CHART_PAD)
+        y = CHART_PAD / 2 + (high - cents) / span * (CHART_H - 1.5 * CHART_PAD)
+        return round(x, 1), round(y, 1)
+
+    coords = [xy(p.date, p.price_cents) for p in points]
+    line = " ".join(f"{x},{y}" for x, y in coords)
+    dots = "".join(
+        f'<circle cx="{x}" cy="{y}" r="3.5"><title>{_fr(p.date)} : '
+        f"{_euros(p.price_cents)}</title></circle>"
+        for (x, y), p in zip(coords, points, strict=True)
+    )
+    base = CHART_H - CHART_PAD + 6
+    labels = (
+        f'<text x="{CHART_PAD}" y="{CHART_H - 6}">{_fr(points[0].date)}</text>'
+        f'<text x="{CHART_W - CHART_PAD}" y="{CHART_H - 6}" text-anchor="end">'
+        f"{_fr(points[-1].date)}</text>"
+        f'<text x="4" y="{xy(points[0].date, high)[1] + 4}">{_euros(high)}</text>'
+        f'<text x="4" y="{xy(points[0].date, low)[1] + 4}">{_euros(low)}</text>'
+    )
+    rows = "".join(
+        f"<tr><td>{_fr(p.date)}</td><td>{_euros(p.price_cents)}</td></tr>" for p in reversed(points)
+    )
+    summary = (
+        f"Du {_fr(points[0].date)} au {_fr(points[-1].date)} : plus bas {_euros(low)}, "
+        f"plus haut {_euros(high)}, dernier relevé {_euros(prices[-1])}."
+    )
+    return (
+        '<section class="game-section" aria-labelledby="historique">'
+        '<h2 id="historique">Historique des prix</h2>'
+        f'<figure class="price-chart"><svg viewBox="0 0 {CHART_W} {CHART_H}" role="img" '
+        f'aria-label="{_a(summary)}" xmlns="http://www.w3.org/2000/svg">'
+        f'<line class="axis" x1="{CHART_PAD}" y1="{base}" x2="{CHART_W - CHART_PAD}" '
+        f'y2="{base}"/><polyline points="{line}"/>{dots}{labels}</svg>'
+        f"<figcaption>{_e(summary)} Plus bas prix physique neuf à chaque relevé, "
+        "toutes éditions, port exclu.</figcaption></figure>"
+        "<details><summary>Voir les relevés</summary>"
+        '<table class="history"><thead><tr><th scope="col">Date</th>'
+        f'<th scope="col">Plus bas prix</th></tr></thead><tbody>{rows}</tbody></table>'
+        "</details></section>\n"
+    )
 
 
 def _paragraphs(text: str) -> str:
