@@ -39,7 +39,10 @@ REGISTRY: dict[str, dict[str, Any]] = {
 ROBOTS = "User-agent: *\nDisallow: /recherche\n"
 CGV_PAGE = (
     "<html><body><h1>CGV</h1><p>Article 16. Toute reproduction des textes et images du site est"
-    " interdite.</p><p>Livraison sous 3 jours.</p></body></html>"
+    " interdite.</p><p>Livraison sous 3 jours.</p>"
+    # Corps des CGU : assez de texte visible pour une page lisible (audit.READABLE_MIN_CHARS).
+    + "<p>Article 1. Les présentes conditions régissent les ventes conclues sur le site.</p>" * 80
+    + "</body></html>"
 )
 FICHE = (FIXTURES / "sources" / "leclerc.html").read_text(encoding="utf-8")
 
@@ -254,3 +257,18 @@ def test_tdmrep_page_html_n_est_pas_une_declaration() -> None:
     state, changes = audit_pair(site(leclerc_tdm=challenge), site(leclerc_tdm=other))
     assert changes == {}
     assert state["sources"]["leclerc"]["tdm"]["tdmrep"] == "200, pas un fichier TDMRep"
+
+
+def test_cgu_rendue_en_javascript_illisible_pas_zero_clause() -> None:
+    shell = httpx.Response(200, text="<html><body><div id='root'></div><script>app()</script>")
+    first, _ = run_audit(site(leclerc_cgv=shell))
+    term = first["sources"]["leclerc"]["terms"][CGV]
+    assert term == {"status": audit.UNREADABLE, "clauses": None, "hash": None}
+
+
+def test_cgu_devenue_illisible_garde_son_empreinte() -> None:
+    shell = httpx.Response(200, text="<html><body><div id='root'></div></body></html>")
+    state, changes = audit_pair(site(), site(leclerc_cgv=shell))
+    assert changes == {}  # une coquille JavaScript n'est pas un changement de clauses
+    term = state["sources"]["leclerc"]["terms"][CGV]
+    assert term["hash"] is not None and term["unread"] == TODAY.isoformat()

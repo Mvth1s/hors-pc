@@ -56,13 +56,29 @@ def write_state(path: Path, state: dict[str, Any]) -> None:
     path.write_text(text + "\n", encoding="utf-8")
 
 
-def clauses(page: str) -> list[str]:
-    """Paragraphes du texte de la page qui contiennent un mot suivi (espaces normalisés)."""
+# Texte visible minimal d'une page de CGU lisible sans JavaScript. Mesuré le 14/12/2026 : CGU
+# Pixmania 30 492 caractères ; coquilles rendues en JavaScript : Leclerc 15, LDLC 1 822.
+READABLE_MIN_CHARS = 5000
+UNREADABLE = "200, texte illisible (page rendue en JavaScript)"
+
+
+def _paragraphs(page: str) -> list[str]:
     text = re.sub(r"<(script|style)\b.*?</\1>", " ", page, flags=re.S | re.I)
     text = re.sub(r"<(?:br|/p|/li|/h\d|/div|/td|/tr)\b[^>]*>", "\n", text, flags=re.I)
     text = html.unescape(re.sub(r"<[^>]+>", " ", text))
     paragraphs = (re.sub(r"\s+", " ", p).strip() for p in text.split("\n"))
-    return [p for p in paragraphs if p and CLAUSE_WORDS.search(p)]
+    return [p for p in paragraphs if p]
+
+
+def clauses(page: str) -> list[str]:
+    """Paragraphes du texte de la page qui contiennent un mot suivi (espaces normalisés)."""
+    return [p for p in _paragraphs(page) if CLAUSE_WORDS.search(p)]
+
+
+def readable(page: str) -> bool:
+    """Assez de texte visible pour être des CGU. Une coquille rendue en JavaScript donnait
+    « 0 clause », lu comme un changement de clauses alors que le texte n'était pas là."""
+    return sum(len(p) for p in _paragraphs(page)) >= READABLE_MIN_CHARS
 
 
 def fingerprint(parts: list[str]) -> str | None:
@@ -180,6 +196,8 @@ class Auditor:
         page, response = self._page(url)
         if response is None or page["blocked"] or page["status"] != 200:
             return {"status": page["status"], "clauses": None, "hash": None}
+        if not readable(response.text):
+            return {"status": UNREADABLE, "clauses": None, "hash": None}
         found = clauses(response.text)
         return {"status": 200, "clauses": len(found), "hash": fingerprint(found)}
 

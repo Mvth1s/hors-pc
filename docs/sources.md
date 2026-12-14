@@ -167,7 +167,7 @@ Hôtes vérifiés et non retenus pour les titres français : `query.wikidata.org
 | Carrefour | Opposition | CGV, art. 11.2 (« l'extraction répétée et systématique d'éléments du Site ») ; CGU place de marché (« pratiques telles que le scrapping ») |
 | eBay | Opposition, et occasion | Contrat d'utilisation (« utiliser tout type de robots informatiques, scraper ») ; robots.txt L6 et L19. API Browse écartée : occasion majoritaire et risque d'adhésion au programme d'affiliation eBay Partner Network |
 | Microsoft / Xbox Store | Opposition | Contrat de services Microsoft (MAJ 30/09/2026) : « en procédant à un "scraping" inadmissible » |
-| Rakuten France | Non vérifiable | Pages de CGU en 403 depuis notre User-Agent ; robots.txt servi en HTML |
+| Rakuten France | Fermée | Marketplace fermée le 30/09/2026 (annonce sur fr.shopping.rakuten.com, vérifiée le 14/12/2026) ; avant : CGU en 403 depuis notre User-Agent, robots.txt servi en HTML |
 | Cdiscount | Bloqué | 403 Cloudflare (« Accès non autorisé ») |
 | Fnac, Darty | Bloqués | 403 Akamai (« FNAC DARTY - Maintenance ») |
 | Cultura | Bloqué | 403 DataDome (captcha) |
@@ -211,7 +211,10 @@ ou à la demande) contrôle chaque enseigne de ce document, listée dans
   aucune fiche n'est demandée ;
 - CGU et CGV : empreinte des paragraphes qui parlent d'extraction, de robots, d'aspiration, de
   fouille ou de reproduction. Un changement signifie « à relire », jamais une interprétation ;
-  une page illisible un mois donné garde sa dernière empreinte ;
+  une page illisible un mois donné garde sa dernière empreinte. Une page servie en 200 mais avec
+  moins de 5 000 caractères de texte visible (coquille rendue en JavaScript : Leclerc, LDLC, eBay
+  au 14/12/2026) est notée « texte illisible » au lieu de « 0 clause » : l'audit ne lit pas de
+  JavaScript, ces CGU sont à relire à la main dans un navigateur ;
 - sources actives : JSON-LD toujours lisible sur une fiche.
 
 L'état de référence est [`data/sources.audit.json`](../data/sources.audit.json), commité par le bot.
