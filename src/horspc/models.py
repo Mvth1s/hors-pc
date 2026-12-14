@@ -26,6 +26,9 @@ PcStatus = Literal["none", "announced", "released"]
 PcStatusSource = Literal["igdb", "manual"]
 SummarySource = Literal["igdb", "manual"]
 ReleaseDateSource = Literal["igdb", "manual"]
+# Origine du prix de lancement (v8) : manual (games.yaml), list_price (prix barré publié par un
+# marchand), first_seen (premier prix neuf relevé dans les 30 jours suivant la sortie).
+LaunchPriceKind = Literal["manual", "list_price", "first_seen"]
 GameOrigin = Literal["curated", "discovered"]
 # Source du titre d'un jeu découvert, par priorité (voir horspc.discovery.display_title).
 TitleSource = Literal["localisation_eu", "nom_leclerc", "titre_francais_igdb", "nom_igdb"]
@@ -285,6 +288,7 @@ class ScrapedObservation(_Input):
     url: HttpUrl
     ean: str | None = Field(default=None, pattern=r"^\d{8,14}$")
     observed_at: date
+    list_price: Euros | None = None  # prix barré publié par le marchand (JSON-LD), s'il existe
 
     @model_validator(mode="after")
     def _trusted(self) -> "ScrapedObservation":
@@ -465,6 +469,7 @@ class GameOut(_Output):
     release_date: date | None
     release_date_source: ReleaseDateSource | None
     launch_price_cents: PositiveCents | None
+    launch_price_kind: LaunchPriceKind | None
     igdb_id: PositiveInt | None
     igdb_url: HttpUrl | None
     igdb_fetched_at: UtcDatetime | None
@@ -494,6 +499,10 @@ class GameOut(_Output):
     def _release_source(self) -> "GameOut":
         if (self.release_date is None) != (self.release_date_source is None):
             raise ValueError("release_date_source est null si et seulement si release_date l'est")
+        if (self.launch_price_cents is None) != (self.launch_price_kind is None):
+            raise ValueError(
+                "launch_price_kind est null si et seulement si launch_price_cents l'est"
+            )
         return self
 
     @model_validator(mode="after")
@@ -514,9 +523,9 @@ class GameOut(_Output):
 
 
 class DataFile(_Output):
-    """Contenu de site/data.json (schéma v7 : origine du jeu, curé ou découvert)."""
+    """Contenu de site/data.json (schéma v8 : origine du prix de lancement)."""
 
-    schema_version: Literal[7] = 7
+    schema_version: Literal[8] = 8
     generated_at: UtcDatetime
     currency: Literal["EUR"] = "EUR"
     games: list[GameOut]

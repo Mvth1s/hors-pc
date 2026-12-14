@@ -61,6 +61,9 @@ class ProductPage:
     shipping: Decimal | None = None
     description: str = ""  # texte brut, pour repérer une boîte avec code
     third_party_only: bool = False  # seulement des offres de vendeurs tiers (Leclerc)
+    # Prix de référence affiché par le marchand (prix barré) : JSON-LD schema.org
+    # `priceSpecification` de type StrikethroughPrice ou ListPrice, s'il est publié.
+    list_price: Decimal | None = None
 
 
 @dataclass
@@ -140,6 +143,23 @@ def _offers(product: dict[str, Any]) -> list[dict[str, Any]]:
     return [o for o in (offers if isinstance(offers, list) else [offers]) if isinstance(o, dict)]
 
 
+REFERENCE_PRICE_TYPES = ("StrikethroughPrice", "ListPrice")
+
+
+def _list_price(offer: dict[str, Any]) -> Decimal | None:
+    """Prix barré d'une offre JSON-LD (schema.org UnitPriceSpecification, `priceType`
+    StrikethroughPrice ou ListPrice) ; None s'il n'est pas publié. Mesuré le 14/12/2026 : ni
+    E.Leclerc ni Pixmania ne le publient, mais c'est la forme standard que Google documente."""
+    specs = offer.get("priceSpecification")
+    for spec in specs if isinstance(specs, list) else [specs]:
+        if not isinstance(spec, dict):
+            continue
+        kind = str(spec.get("priceType") or "")
+        if kind.endswith(REFERENCE_PRICE_TYPES) and spec.get("priceCurrency", "EUR") == "EUR":
+            return _decimal(spec.get("price"))
+    return None
+
+
 def _decimal(value: Any) -> Decimal | None:
     try:
         return Decimal(str(value).replace(",", ".")).quantize(Decimal("0.01"))
@@ -202,6 +222,7 @@ def parse_leclerc(page: str) -> ProductPage:
         seller=_seller_name(offer),
         # Place de marché seule (AggregateOffer sans Offer de l'enseigne) : écartée au relevé.
         third_party_only=bool(offers) and not own,
+        list_price=_list_price(offer),
     )
 
 
@@ -218,6 +239,7 @@ def parse_boulanger(page: str) -> ProductPage:
         condition=_condition(offer.get("itemCondition")),
         available=_available(offer.get("availability")),
         seller=seller.group(1).strip() if seller else _seller_name(offer),
+        list_price=_list_price(offer),
     )
 
 
@@ -239,6 +261,7 @@ def parse_pixmania(page: str) -> ProductPage:
         available=_available(offer.get("availability")),
         seller=seller.group(1).strip() if seller else _seller_name(offer),
         shipping=_decimal(shipping.get("value")) if shipping.get("value") is not None else None,
+        list_price=_list_price(offer),
     )
 
 

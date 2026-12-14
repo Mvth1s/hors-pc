@@ -323,6 +323,20 @@ def _cover(game: GameOut, color: int, prefix: str, lazy: bool) -> str:
     )
 
 
+# Libellés du prix de référence selon son origine (launch_price_kind) : seul un prix saisi
+# avec sa source dans games.yaml est présenté comme « prix de lancement ».
+LAUNCH_SHORT = {
+    "manual": "Lancement",
+    "list_price": "Prix de référence",
+    "first_seen": "À la sortie",
+}
+LAUNCH_LABELS = {
+    "manual": "Prix de lancement",
+    "list_price": "Prix de référence (marchand)",
+    "first_seen": "Prix relevé à la sortie",
+}
+
+
 def _price_block(game: GameOut, with_cta: bool, offer: OfferOut | None = None) -> str:
     """Bloc prix d'une offre (par défaut la meilleure toutes éditions).
 
@@ -332,7 +346,8 @@ def _price_block(game: GameOut, with_cta: bool, offer: OfferOut | None = None) -
     if offer is None:
         return _no_price_block(game.editions)
     launch = (
-        f'<span class="was">Lancement <s>{_euros(game.launch_price_cents)}</s></span>'
+        f'<span class="was">{LAUNCH_SHORT[game.launch_price_kind or "manual"]} '
+        f"<s>{_euros(game.launch_price_cents)}</s></span>"
         if game.launch_price_cents
         else ""
     )
@@ -580,7 +595,9 @@ def _game_page(template: str, game: GameOut, url: str, generated: date) -> str:
             ("Éditeur" + ("s" if len(game.publishers) > 1 else ""), _e(", ".join(game.publishers)))
         )
     if game.launch_price_cents:
-        facts.append(("Prix de lancement", _euros(game.launch_price_cents)))
+        facts.append(
+            (LAUNCH_LABELS[game.launch_price_kind or "manual"], _euros(game.launch_price_cents))
+        )
     if game.igdb_url:
         facts.append(
             ("Fiche IGDB", f'<a href="{_a(str(game.igdb_url))}" rel="noopener">IGDB.com</a>')

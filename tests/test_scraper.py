@@ -1209,3 +1209,41 @@ def test_leclerc_marketplace_seule_vaut_rupture_de_l_enseigne() -> None:
     assert product.price is None
     assert not product.third_party_only
     assert product.eans == {"3700664531243"}
+
+
+def test_prix_barre_json_ld_lu() -> None:
+    """schema.org StrikethroughPrice (forme documentée par Google) ; ListPrice accepté aussi."""
+    spec = (
+        '"priceSpecification":[{"@type":"UnitPriceSpecification",'
+        '"priceType":"https://schema.org/StrikethroughPrice","price":"59.99","priceCurrency":"EUR"}]'
+    )
+    html = page("leclerc.html").replace(
+        '"priceCurrency": "EUR"', spec + ',"priceCurrency":"EUR"', 1
+    )
+    assert src.parse_leclerc(html).list_price == Decimal("59.99")
+    assert src.parse_leclerc(page("leclerc.html")).list_price is None
+
+
+def test_historique_sans_prix_barre_n_ecrit_pas_le_champ(tmp_path: Path) -> None:
+    path = tmp_path / "h.jsonl"
+    base = {
+        "slug": "x",
+        "platform": "ps5",
+        "merchant": "leclerc",
+        "seller": "E.Leclerc",
+        "price": "10",
+        "shipping": None,
+        "format": "physical",
+        "condition": "new",
+        "url": "https://www.e.leclerc/fp/x-1",
+        "observed_at": "2026-12-01",
+    }
+    write_history(
+        path,
+        [
+            ScrapedObservation.model_validate(base),
+            ScrapedObservation.model_validate(base | {"slug": "y", "list_price": "20"}),
+        ],
+    )
+    first, second = path.read_text().splitlines()
+    assert "list_price" not in first and '"list_price":"20"' in second

@@ -1,5 +1,5 @@
 {
-  "schema_version": 7,
+  "schema_version": 8,
   "generated_at": "2026-10-19T06:17:40Z",
   "currency": "EUR",
   "games": [
@@ -34,7 +34,8 @@
           "listed_physical": false
         }
       ],
-      "best_offer": null
+      "best_offer": null,
+      "launch_price_kind": "manual"
     },
     {
       "slug": "saros",
@@ -67,7 +68,8 @@
           "listed_physical": false
         }
       ],
-      "best_offer": null
+      "best_offer": null,
+      "launch_price_kind": null
     }
   ]
 }
