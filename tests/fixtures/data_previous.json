@@ -35,7 +35,8 @@
         }
       ],
       "best_offer": null,
-      "launch_price_kind": "manual"
+      "launch_price_kind": "manual",
+      "summary_fr": null
     },
     {
       "slug": "saros",
@@ -69,7 +70,8 @@
         }
       ],
       "best_offer": null,
-      "launch_price_kind": null
+      "launch_price_kind": null,
+      "summary_fr": null
     }
   ]
 }

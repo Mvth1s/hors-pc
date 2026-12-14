@@ -48,6 +48,7 @@ from horspc.prices.matching import (
     url_platforms,
 )
 from horspc.prices.scraper import Scraper
+from horspc.titles_fr import WikidataTitles
 
 log = logging.getLogger(__name__)
 
@@ -64,7 +65,13 @@ TITLE_REGION = "EU"
 # Source du titre affiché, par priorité : localisation Europe, nom alternatif qui a servi au
 # rapprochement avec un produit Leclerc (enseigne française), nom alternatif commenté comme
 # titre français, nom IGDB.
-TITLE_SOURCES = ("localisation_eu", "nom_leclerc", "titre_francais_igdb", "nom_igdb")
+TITLE_SOURCES = (
+    "localisation_eu",
+    "titre_wikidata",
+    "nom_leclerc",
+    "titre_francais_igdb",
+    "nom_igdb",
+)
 # Ventilation des produits sans correspondance (mots des noms marchands, sans accents).
 PREPAID_WORDS = frozenset({"psn", "eshop", "abonnement", "prepayee", "gamepass", "membership"})
 ACCESSORY_WORDS = frozenset(
@@ -481,6 +488,7 @@ def discover(
     tracked: Iterable[int] = (),
     cache: IdentifyCache | None = None,
     explain: bool = True,
+    wikidata: WikidataTitles | None = None,
 ) -> Result:
     """`tracked` : igdb_id déjà découverts, évalués même sans produit en rayon ce run (le statut
     PC est revérifié à chaque build complet). `cache` : rattachements et verdicts connus, mis
@@ -605,9 +613,18 @@ def discover(
     curated_pc_listed = curated_pc_warnings(igdb, curated, ctx.pc_id)
     suspects = pc_variant_suspects(igdb, kept, ctx)
     localized = localized_titles(igdb, [g.igdb_id for g in kept])
+    french = (
+        {}
+        if wikidata is None
+        else wikidata.labels(igdb, {g.igdb_id: g.igdb_slug for g in kept if g.igdb_slug})
+    )
     for game in kept:
         choice = display_title(
-            game, localized.get(game.igdb_id), index[game.igdb_id], identifications
+            game,
+            localized.get(game.igdb_id),
+            index[game.igdb_id],
+            identifications,
+            french.get(game.igdb_id),
         )
         game.title, game.title_source, game.title_skipped = choice
     return Result(
@@ -726,6 +743,7 @@ def display_title(
     localized: str | None,
     indexed: IndexedGame,
     identifications: dict[Product, Identification],
+    wikidata: str | None = None,
 ) -> TitleChoice:
     """Titre affiché et sa source, selon l'ordre de TITLE_SOURCES (jamais le nom marchand).
 
@@ -734,6 +752,8 @@ def display_title(
     """
     if localized:
         return TitleChoice(localized, "localisation_eu")
+    if wikidata and displayable_case(wikidata):
+        return TitleChoice(wikidata, "titre_wikidata")
     main = frozenset(tokens(game.name))
     leclerc = Counter(
         ident.name
@@ -921,6 +941,7 @@ def refresh(
     now: datetime,
     max_new: int = MAX_NEW,
     cache: IdentifyCache | None = None,
+    wikidata: WikidataTitles | None = None,
 ) -> Refresh:
     """Nouvelle liste des jeux découverts : jeux en rayon retenus, jeux connus revérifiés.
 
@@ -934,7 +955,16 @@ def refresh(
     complete = all(s in sources and s not in scraper.fetcher.blocked for s in _harvested(scraper))
     by_id = {g.igdb_id: g for g in previous}
     result = discover(
-        igdb, products, rejected, curated, excluded_ids, now, by_id, cache, explain=False
+        igdb,
+        products,
+        rejected,
+        curated,
+        excluded_ids,
+        now,
+        by_id,
+        cache,
+        explain=False,
+        wikidata=wikidata,
     )
     if cache is not None and complete:
         cache.keep_only({p.url for p in products})

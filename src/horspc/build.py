@@ -3,7 +3,7 @@
 import json
 import logging
 import os
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
@@ -13,7 +13,7 @@ import httpx
 import yaml
 from pydantic import ValidationError
 
-from horspc import coverage, covers, discovery, render
+from horspc import coverage, covers, discovery, render, titles_fr, translate
 from horspc.http import HttpClient
 from horspc.igdb import PC_SLUG, IgdbClient, IgdbError, IgdbGame
 from horspc.models import (
@@ -44,6 +44,8 @@ DISCOVERED_GAMES_PATH = ROOT / "data" / "games.discovered.yaml"
 EXCLUDE_PATH = ROOT / "data" / "discovery.exclude.yaml"
 DISCOVERY_CACHE_PATH = ROOT / "data" / "discovery.cache.json"
 COVERAGE_PATH = ROOT / "data" / "coverage.jsonl"
+TRANSLATIONS_PATH = ROOT / "data" / "translations.fr.json"
+WIKIDATA_PATH = ROOT / "data" / "titles.wikidata.json"
 
 
 def load_catalog(
@@ -88,9 +90,14 @@ def _migrate_v6(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 def _migrate_v7(raw: dict[str, Any]) -> dict[str, Any]:
-    """v7 → v8 : ajoute `launch_price_kind`, un prix de lancement v7 venant de games.yaml."""
+    """v7 → v8 : ajoute `launch_price_kind` (un prix de lancement v7 vient de games.yaml) et
+    `summary_fr` (aucune traduction en v7)."""
     games = [
-        {**g, "launch_price_kind": None if g.get("launch_price_cents") is None else "manual"}
+        {
+            **g,
+            "launch_price_kind": None if g.get("launch_price_cents") is None else "manual",
+            "summary_fr": None,
+        }
         if isinstance(g, dict)
         else g
         for g in raw["games"]
@@ -148,6 +155,7 @@ def build_data(
     screen_ids: dict[str, tuple[str, ...]] | None = None,
     ruptures: dict[tuple[str, str], tuple[str, date]] | None = None,
     scraped: Iterable[ScrapedObservation] = (),
+    french: Callable[[str, str], str | None] | None = None,
 ) -> DataFile:
     """Assemble et valide le contenu de data.json.
 
@@ -179,9 +187,15 @@ def build_data(
                 for i in screen_ids.get(game.slug, ())
             ],
         }
+        entry["summary_fr"] = (
+            french(game.slug, entry["summary"])
+            if french is not None and entry["summary_source"] == "igdb" and entry["summary"]
+            else None
+        )
         if game.description_fr is not None:
             entry["summary"] = game.description_fr
             entry["summary_source"] = "manual"
+            entry["summary_fr"] = None
         if game.pc_override is not None:
             entry["pc_status"] = game.pc_override.status
             entry["pc_status_source"] = "manual"
@@ -253,6 +267,8 @@ def run(
     max_new: int = discovery.MAX_NEW,
     discovery_cache_path: Path | None = None,
     coverage_path: Path | None = None,
+    translations_path: Path | None = None,
+    wikidata_path: Path | None = None,
 ) -> DataFile:
     """Build complet.
 
@@ -274,7 +290,7 @@ def run(
     cache = discovery.load_cache(discovery_cache_path)
     if bot is not None and igdb is not None and discovered_games_path is not None:
         refreshed = _refresh_discovered(
-            igdb, bot, curated, discovered_games, exclude_path, now, max_new, cache
+            igdb, bot, curated, discovered_games, exclude_path, now, max_new, cache, wikidata_path
         )
         if refreshed is not None:
             discovered_games = refreshed.games
@@ -335,6 +351,13 @@ def run(
             if game.slug in catalog.discovered:
                 screens = screens[: discovery.DISCOVERED_SCREENS]
             screen_updates.append(covers.fetch_screens(http, site_dir, game.slug, screens))
+    translations = translate.Cache(translations_path)
+    # Modèle seulement au build complet (IGDB joignable) ; ailleurs, le cache suffit.
+    translator = translate.load_translator() if igdb_results is not None else None
+
+    def french(slug: str, text: str) -> str | None:
+        return translate.french_summaries({slug: text}, translations, translator).get(slug)
+
     data = build_data(
         shown,
         provider,
@@ -348,8 +371,12 @@ def run(
             discovered if discovered is not None else scraper.load_discovered(discovered_path)
         ),
         history,
+        french,
     )
     write_data(data, output_path)
+    if translator is not None:
+        # Le cache n'est réécrit (et élagué) qu'au build complet, qui voit tous les résumés.
+        translations.write()
     if discovered is not None:
         scraper.write_history(scraped_path, history)
         scraper.write_discovered(discovered_path, discovered)
@@ -385,6 +412,7 @@ def _refresh_discovered(
     now: datetime,
     max_new: int,
     cache: discovery.IdentifyCache,
+    wikidata_path: Path | None = None,
 ) -> discovery.Refresh | None:
     """Catalogue découvert mis à jour, ou None (liste précédente gardée) si IGDB échoue."""
     excluded = {e.igdb_id for e in discovery.load_exclusions(exclude_path, now.date())}
@@ -393,17 +421,21 @@ def _refresh_discovered(
         for g in curated.games
         if g.igdb_id is not None
     ]
+    titles = titles_fr.WikidataTitles(bot.fetcher, wikidata_path, now.date())
     try:
-        refreshed = discovery.refresh(igdb, bot, refs, previous, excluded, now, max_new, cache)
+        refreshed = discovery.refresh(
+            igdb, bot, refs, previous, excluded, now, max_new, cache, titles
+        )
     except (httpx.HTTPError, ValueError, KeyError, TypeError) as exc:
         log.warning("Découverte impossible (%s) : catalogue découvert inchangé", exc)
         return None
-    titles = {g.igdb_id: g.slug for g in refreshed.games}
+    titles.write({g.igdb_id for g in refreshed.games})
+    slugs = {g.igdb_id: g.slug for g in refreshed.games}
     for igdb_id, variants in refreshed.result.suspects.items():
         log.warning(
             "Découverte : %s a une variante sortie sur PC (%s) : à vérifier, "
             "data/discovery.exclude.yaml si c'est le même jeu",
-            titles.get(igdb_id, f"igdb {igdb_id}"),
+            slugs.get(igdb_id, f"igdb {igdb_id}"),
             ", ".join(variants),
         )
     return refreshed

@@ -124,6 +124,20 @@ Hôtes vérifiés et non retenus pour les titres français : `query.wikidata.org
 `/wiki/Special:EntityData/*.` est autorisé), relevés le 30/10/2026. Voie conforme à étudier
 (page Wikipédia liée par IGDB, puis QID, puis `Special:EntityData`) : issue #8.
 
+## Titres français : Wikipédia et Wikidata
+
+Pas une source de prix : seulement le libellé français d'un jeu découvert (`src/horspc/titles_fr.py`,
+issue #8, option B). Mêmes règles que le relevé (Fetcher : robots.txt relu, 1 requête par seconde
+et par hôte, aucun contournement).
+
+- `en.wikipedia.org/wiki/<article>` : page indiquée par la fiche IGDB (`websites`, type 3), lue
+  pour son QID (`wgWikibaseItemId`).
+- `www.wikidata.org/wiki/Special:EntityData/<QID>.json` : chemin autorisé
+  (`Allow: /wiki/Special:EntityData/*.`), alors que `/w/` (`api.php`, `rest.php`) et
+  `query.wikidata.org/sparql` sont interdits : jamais demandés.
+- Données Wikidata sous CC0 (crédit dans le README) ; cache `data/titles.wikidata.json` revérifié
+  tous les 30 jours, 2 requêtes par jeu à vérifier.
+
 ## Sources désactivées
 
 ### Boulanger (`www.boulanger.com`) : désactivé, bloque les IP de GitHub Actions

@@ -51,9 +51,37 @@ jobs:
         with:
           enable-cache: true
       - name: Installe les dépendances
-        run: uv sync --frozen
+        # Groupe traduction : ctranslate2 et sentencepiece (résumés traduits, translate.py).
+        run: uv sync --frozen --group traduction
       - name: Navigateur headless pour les tests de consentement
         run: uv run playwright install --with-deps --only-shell chromium
+      # Modèle Argos Translate en→fr (65 Mo), gardé en cache d'un run à l'autre et vérifié
+      # par son empreinte SHA-256 au téléchargement.
+      - name: Cache du modèle de traduction
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/horspc/argos
+          key: argos-translate-en_fr-1_9
+      - name: Modèle de traduction (Argos Translate en→fr)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          ARGOS_URL: https://argos-net.com/v1/translate-en_fr-1_9.argosmodel
+          ARGOS_SHA256: 3a65ed83364f4e7b06e30f9dd823db1934899ed3ce839e63f46dc7b09dc797b4
+        run: |
+          dir="$HOME/.cache/horspc/argos"
+          if [ -f "$dir/translate-en_fr-1_9/model/model.bin" ]; then
+            echo "Modèle déjà en cache"
+          elif curl --fail --silent --show-error --location --max-time 300 \
+              -o "$RUNNER_TEMP/en_fr.argosmodel" "$ARGOS_URL" \
+            && echo "$ARGOS_SHA256  $RUNNER_TEMP/en_fr.argosmodel" | sha256sum --check --quiet; then
+            mkdir -p "$dir" && unzip -q -o "$RUNNER_TEMP/en_fr.argosmodel" -d "$dir"
+          else
+            # Sans modèle, le build reprend les traductions du cache (data/translations.fr.json).
+            echo "::warning::modèle de traduction indisponible : résumés nouveaux en anglais"
+            exit 0
+          fi
+          echo "HORSPC_ARGOS_MODEL=$dir/translate-en_fr-1_9" >> "$GITHUB_ENV"
       # Lint et tests avant tout build : s'ils échouent, rien n'est commité ni déployé.
       - name: Ruff (lint)
         run: uv run ruff check .
@@ -108,7 +136,7 @@ jobs:
       - name: Commite le site et les relevés s'ils ont changé
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
-          generated="site data/discovered.json data/prices.scraped.jsonl data/games.discovered.yaml data/discovery.cache.json data/coverage.jsonl"
+          generated="site data/discovered.json data/prices.scraped.jsonl data/games.discovered.yaml data/discovery.cache.json data/coverage.jsonl data/translations.fr.json data/titles.wikidata.json"
           if [ -z "$(git status --porcelain -- $generated)" ]; then
             echo "site généré et relevés inchangés"
             exit 0

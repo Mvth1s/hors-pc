@@ -73,7 +73,8 @@ def snapshot(
         if kind in ("rejected", "error"):
             motifs.setdefault(source, Counter())[event.get("motif") or event["detail"]] += 1
     for source, reason in blocked.items():
-        slot(source)["blocked"] = reason
+        if source in PLATFORMS:  # Wikipédia et Wikidata (titres) ne sont pas des marchands
+            slot(source)["blocked"] = reason
     for source, counter in motifs.items():
         slot(source)["motifs"] = dict(counter.most_common(TOP_MOTIFS))
     return {"date": today.isoformat(), "merchants": dict(sorted(merchants.items()))}

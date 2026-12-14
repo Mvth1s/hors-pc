@@ -31,7 +31,9 @@ ReleaseDateSource = Literal["igdb", "manual"]
 LaunchPriceKind = Literal["manual", "list_price", "first_seen"]
 GameOrigin = Literal["curated", "discovered"]
 # Source du titre d'un jeu découvert, par priorité (voir horspc.discovery.display_title).
-TitleSource = Literal["localisation_eu", "nom_leclerc", "titre_francais_igdb", "nom_igdb"]
+TitleSource = Literal[
+    "localisation_eu", "titre_wikidata", "nom_leclerc", "titre_francais_igdb", "nom_igdb"
+]
 # Un jeu découvert absent des rayons ce nombre de runs consécutifs est retiré.
 MAX_MISSED_RUNS = 4
 # code_box : boîte sans disque ni cartouche, contenant seulement un code de téléchargement.
@@ -481,6 +483,8 @@ class GameOut(_Output):
     publishers: list[str]
     summary: str | None
     summary_source: SummarySource | None
+    # Traduction automatique du résumé IGDB (v8) ; null pour un résumé manuel ou non traduit.
+    summary_fr: str | None
     screenshots: list[ScreenshotOut] = Field(max_length=4)
     trailer_youtube_id: str | None = Field(pattern=r"^[A-Za-z0-9_-]{11}$")
 
@@ -509,6 +513,8 @@ class GameOut(_Output):
     def _summary_and_screens(self) -> "GameOut":
         if (self.summary is None) != (self.summary_source is None):
             raise ValueError("summary_source est null si et seulement si summary l'est")
+        if self.summary_fr is not None and self.summary_source != "igdb":
+            raise ValueError("summary_fr ne traduit qu'un résumé IGDB")
         for shot in self.screenshots:
             if shot.url != f"screens/{self.slug}/{shot.image_id}.webp":
                 raise ValueError(f"url de capture inattendue : {shot.url}")
@@ -523,7 +529,7 @@ class GameOut(_Output):
 
 
 class DataFile(_Output):
-    """Contenu de site/data.json (schéma v8 : origine du prix de lancement)."""
+    """Contenu de site/data.json (schéma v8 : origine du prix de lancement, résumé traduit)."""
 
     schema_version: Literal[8] = 8
     generated_at: UtcDatetime

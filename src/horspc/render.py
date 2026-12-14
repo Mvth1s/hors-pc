@@ -695,14 +695,25 @@ def _release_fact(game: GameOut, today: date) -> str:
     return _fr(game.release_date) + (" (à venir)" if is_upcoming(game, today) else "")
 
 
+def _paragraphs(text: str) -> str:
+    return "".join(f"<p>{_e(p.strip())}</p>" for p in text.split("\n") if p.strip())
+
+
 def _summary_section(game: GameOut) -> str:
     if not game.summary:
         return ""
-    paragraphs = "".join(f"<p>{_e(p.strip())}</p>" for p in game.summary.split("\n") if p.strip())
-    if game.summary_source == "igdb":
+    if game.summary_fr:
+        # Traduction automatique hors ligne (translate.py) du résumé IGDB : signalée comme telle.
+        paragraphs = _paragraphs(game.summary_fr)
+        body = (
+            f'{paragraphs}<p class="game-note">Résumé IGDB traduit automatiquement '
+            '(Argos Translate), <span lang="en">original</span> en anglais sur IGDB.com</p>'
+        )
+    elif game.summary_source == "igdb":
+        paragraphs = _paragraphs(game.summary)
         body = f'<div lang="en">{paragraphs}</div><p class="game-note">Résumé IGDB (en anglais)</p>'
     else:
-        body = paragraphs
+        body = _paragraphs(game.summary)
     return (
         '<section class="game-section" aria-labelledby="resume">'
         f'<h2 id="resume">Résumé</h2>{body}</section>\n'
@@ -773,8 +784,8 @@ def _videogame(game: GameOut, url: str) -> dict[str, Any]:
         data["datePublished"] = game.release_date.isoformat()
     if game.igdb_url:
         data["sameAs"] = str(game.igdb_url)
-    if game.summary:
-        data["description"] = game.summary
+    if game.summary_fr or game.summary:
+        data["description"] = game.summary_fr or game.summary
     if game.developers:
         data["author"] = [{"@type": "Organization", "name": n} for n in game.developers]
     if game.publishers:
