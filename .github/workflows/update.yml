@@ -108,7 +108,7 @@ jobs:
       - name: Commite le site et les relevés s'ils ont changé
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         run: |
-          generated="site data/discovered.json data/prices.scraped.jsonl data/games.discovered.yaml data/discovery.cache.json"
+          generated="site data/discovered.json data/prices.scraped.jsonl data/games.discovered.yaml data/discovery.cache.json data/coverage.jsonl"
           if [ -z "$(git status --porcelain -- $generated)" ]; then
             echo "site généré et relevés inchangés"
             exit 0
@@ -200,6 +200,59 @@ jobs:
           Pistes : workflow « Mise à jour » en échec (voir ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions), \
           secrets IGDB expirés, ou cron désactivé par GitHub après 60 jours sans activité \
           (Actions > Mise à jour > Enable workflow)."
+
+  coverage:
+    # Couverture du relevé des prix, marchand par marchand, comparée au run précédent
+    # (data/coverage.jsonl, commité par le build). Une baisse franche ouvre ou commente une
+    # issue « couverture-prix » et prévient sur Discord, même si le build a réussi.
+    needs: build
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && !inputs.scrape_dry_run)
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          enable-cache: true
+      - name: Installe les dépendances
+        run: uv sync --frozen --no-dev
+      - name: Compare la couverture au run précédent
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          uv run python -m horspc coverage --alerts "$RUNNER_TEMP/alerts.txt" --run-url "$RUN_URL" \
+            | tee "$RUNNER_TEMP/coverage.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Issue et Discord en cas de baisse
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: |
+          if [ ! -s "$RUNNER_TEMP/alerts.txt" ]; then
+            echo "Couverture stable : pas d'alerte"
+            exit 0
+          fi
+          echo "::warning::$(cat "$RUNNER_TEMP/alerts.txt")"
+          gh label create couverture-prix --color D93F0B \
+            --description "baisse du nombre de prix relevés" --force
+          open=$(gh issue list --label couverture-prix --state open --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            gh issue comment "$open" --body-file "$RUNNER_TEMP/coverage.md"
+          else
+            gh issue create --label couverture-prix --title "Couverture des prix en baisse" \
+              --body-file "$RUNNER_TEMP/coverage.md"
+          fi
+          if [ -z "$DISCORD_WEBHOOK_URL" ]; then
+            echo "Secret DISCORD_WEBHOOK_URL absent : pas de notification"
+            exit 0
+          fi
+          payload=$(jq -n --rawfile content "$RUNNER_TEMP/alerts.txt" '{content: $content, allowed_mentions: {parse: []}}')
+          curl --fail --silent --show-error --max-time 20 \
+            -H "Content-Type: application/json" -d "$payload" "$DISCORD_WEBHOOK_URL" \
+            || echo "::warning::notification Discord non envoyée"
 
   notify:
     # Prévient sur Discord si le build planifié ou manuel (ou son déploiement) échoue.
