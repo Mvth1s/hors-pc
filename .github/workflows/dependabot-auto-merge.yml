@@ -1,0 +1,50 @@
+name: Dependabot auto-merge
+
+# Fusionne les PR Dependabot mineures et correctives (groupes actions-mineures et
+# python-mineures) une fois le workflow CI vert sur le même commit. Les montées majeures restent
+# à relire à la main. Aucun réglage du dépôt requis : le job attend lui-même la CI (pas
+# d'auto-merge GitHub, qui exigerait une règle de protection de main, incompatible avec le
+# commit direct du bot de update.yml). Une fusion par GITHUB_TOKEN ne déclenche pas d'autre
+# workflow : le site est redéployé au build planifié suivant.
+on: pull_request
+
+permissions: {}
+
+jobs:
+  auto-merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Métadonnées de la mise à jour
+        id: meta
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+      - name: Attend la CI puis fusionne (mineures et correctives)
+        if: steps.meta.outputs.update-type != 'version-update:semver-major'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          run_id=""
+          for _ in $(seq 1 30); do
+            run_id=$(gh run list --workflow ci.yml --commit "$HEAD_SHA" --event pull_request \
+              --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$run_id" ] && break
+            sleep 10
+          done
+          if [ -z "$run_id" ]; then
+            echo "::warning::run CI introuvable pour $HEAD_SHA : pas de fusion automatique"
+            exit 0
+          fi
+          if ! gh run watch "$run_id" --exit-status --interval 20 > /dev/null; then
+            echo "::warning::CI en échec : PR laissée ouverte"
+            exit 0
+          fi
+          gh pr merge "$PR_URL" --squash --match-head-commit "$HEAD_SHA"

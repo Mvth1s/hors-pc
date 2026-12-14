@@ -489,3 +489,18 @@ def test_audit_une_seule_issue_ouverte_et_discord_non_bloquant() -> None:
     discord = steps["Notification Discord"]
     assert discord["continue-on-error"] is True
     assert "allowed_mentions: {parse: []}" in discord["run"]
+
+
+def test_auto_merge_dependabot_hors_majeures() -> None:
+    path = WORKFLOW.parent / "dependabot-auto-merge.yml"
+    flow = yaml.safe_load(path.read_text(encoding="utf-8"))
+    assert flow["permissions"] == {}
+    job = flow["jobs"]["auto-merge"]
+    assert job["if"] == "github.event.pull_request.user.login == 'dependabot[bot]'"
+    merge = job["steps"][-1]
+    assert "semver-major" in merge["if"]
+    # Fusion seulement après un run CI vert sur le commit exact de la PR.
+    assert "gh run watch" in merge["run"] and "--exit-status" in merge["run"]
+    assert "--match-head-commit" in merge["run"]
+    # Aucune expression ${{ }} dans le script : l'URL passe par l'environnement.
+    assert "${{" not in merge["run"]

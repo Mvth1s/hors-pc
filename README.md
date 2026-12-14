@@ -6,6 +6,8 @@ Catalogue des jeux console absents du PC (PS5, Switch, Switch 2, Xbox Series), a
 
 [![CI](https://github.com/Mvth1s/hors-pc/actions/workflows/ci.yml/badge.svg)](https://github.com/Mvth1s/hors-pc/actions/workflows/ci.yml)
 [![Mise à jour](https://github.com/Mvth1s/hors-pc/actions/workflows/update.yml/badge.svg)](https://github.com/Mvth1s/hors-pc/actions/workflows/update.yml)
+[![Audit des sources](https://github.com/Mvth1s/hors-pc/actions/workflows/sources-audit.yml/badge.svg)](https://github.com/Mvth1s/hors-pc/actions/workflows/sources-audit.yml)
+[![Données du](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fmvth1s.github.io%2Fhors-pc%2Fdata.json&query=%24.generated_at&label=donn%C3%A9es%20du&color=informational)](https://mvth1s.github.io/hors-pc/)
 [![Licence MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
 ![Catalogue HorsPC : filtres par console et statut PC, cartes avec jaquette, badges et meilleur prix relevé](docs/catalogue.jpg)
@@ -473,7 +475,8 @@ Le job d'alerte tourne même quand le build échoue (sur `schedule` et `workflow
 ### Configuration du dépôt GitHub
 
 1. Secrets `IGDB_CLIENT_ID` et `IGDB_CLIENT_SECRET` (Settings > Secrets and variables > Actions).
-2. Source GitHub Pages sur « GitHub Actions » :
+1. Facultatif : Settings > General > Pull Requests > **Automatically delete head branches** (les branches des PR fusionnées sont supprimées). L'auto-merge Dependabot (`dependabot-auto-merge.yml`, mises à jour mineures et correctives seulement) n'a besoin d'aucun réglage : il attend lui-même que le workflow CI soit vert sur le commit de la PR, puis fusionne (`--match-head-commit`).
+1. Source GitHub Pages sur « GitHub Actions » :
 
    ```sh
    gh api -X POST repos/Mvth1s/hors-pc/pages -f build_type=workflow
