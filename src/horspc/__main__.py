@@ -12,7 +12,7 @@ from pathlib import Path
 import yaml
 from pydantic import ValidationError
 
-from horspc import audit, build, candidates, discovery, price_add, stale
+from horspc import audit, build, candidates, coverage, discovery, price_add, stale
 from horspc.http import USER_AGENT, HttpClient
 from horspc.igdb import HOST_INTERVALS, IgdbClient
 from horspc.prices import probe, scraper
@@ -70,6 +70,7 @@ def cmd_build(args: argparse.Namespace) -> int:
                 exclude_path=args.exclude,
                 max_new=args.max_new,
                 discovery_cache_path=build.DISCOVERY_CACHE_PATH,
+                coverage_path=build.COVERAGE_PATH,
             )
         except ValidationError as exc:
             print(f"Validation refusée, data.json non écrit :\n{exc}", file=sys.stderr)
@@ -93,6 +94,22 @@ def cmd_scrape_report(args: argparse.Namespace) -> int:
         print(report.markdown(), end="")
     else:
         print(report.discord(args.run_url) or "", end="")
+    return 0
+
+
+def cmd_coverage(args: argparse.Namespace) -> int:
+    """Compare les deux derniers runs de coverage.jsonl : tableau Markdown sur la sortie
+    standard ; avec --alerts, écrit le message Discord dans ce fichier s'il y a des alertes."""
+    runs = coverage.load(args.path)
+    if not runs:
+        print("Pas encore de mesure de couverture (aucun build avec relevé).")
+        return 0
+    current = runs[-1]
+    previous = runs[-2] if len(runs) > 1 else None
+    alerts = coverage.compare(previous, current)
+    print(coverage.markdown(current, previous, alerts), end="")
+    if alerts and args.alerts:
+        args.alerts.write_text(coverage.discord(alerts, args.run_url), encoding="utf-8")
     return 0
 
 
@@ -250,6 +267,12 @@ def main(argv: list[str] | None = None) -> int:
     cmd.add_argument("--format", choices=["markdown", "discord"], default="markdown")
     cmd.add_argument("--run-url", default="", help="lien du run, ajouté au message Discord")
     cmd.set_defaults(func=cmd_scrape_report)
+
+    cmd = sub.add_parser("coverage", help="couverture du relevé : dernier run contre précédent")
+    cmd.add_argument("--path", type=Path, default=build.COVERAGE_PATH)
+    cmd.add_argument("--alerts", type=Path, help="écrit le message d'alerte s'il y en a un")
+    cmd.add_argument("--run-url", default="", help="lien du run, ajouté au message")
+    cmd.set_defaults(func=cmd_coverage)
 
     cmd = sub.add_parser("scrape-probe", help="diagnostic des sources, sans rien écrire")
     cmd.set_defaults(func=cmd_scrape_probe)

@@ -13,7 +13,7 @@ import httpx
 import yaml
 from pydantic import ValidationError
 
-from horspc import covers, discovery, render
+from horspc import coverage, covers, discovery, render
 from horspc.http import HttpClient
 from horspc.igdb import PC_SLUG, IgdbClient, IgdbError, IgdbGame
 from horspc.models import (
@@ -43,6 +43,7 @@ REDIRECTS_PATH = ROOT / "data" / "redirects.yaml"
 DISCOVERED_GAMES_PATH = ROOT / "data" / "games.discovered.yaml"
 EXCLUDE_PATH = ROOT / "data" / "discovery.exclude.yaml"
 DISCOVERY_CACHE_PATH = ROOT / "data" / "discovery.cache.json"
+COVERAGE_PATH = ROOT / "data" / "coverage.jsonl"
 
 
 def load_catalog(
@@ -251,6 +252,7 @@ def run(
     exclude_path: Path | None = None,
     max_new: int = discovery.MAX_NEW,
     discovery_cache_path: Path | None = None,
+    coverage_path: Path | None = None,
 ) -> DataFile:
     """Build complet.
 
@@ -357,6 +359,10 @@ def run(
             discovery.write_cache(discovery_cache_path, cache)
     if report is not None and report_path is not None:
         report_path.write_text(report.to_json() + "\n", encoding="utf-8")
+    if report is not None and discovered is not None and coverage_path is not None:
+        coverage.append(
+            coverage_path, coverage.snapshot(report.events, report.blocked, discovered, now.date())
+        )
     if igdb_results is not None and http is not None:
         # Hors ligne ou IGDB indisponible : les fichiers présents sont réutilisés tels quels.
         covers.apply_updates(site_dir, updates)
