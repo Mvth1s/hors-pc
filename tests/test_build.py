@@ -711,6 +711,7 @@ def test_data_json_v6_migre_en_v8(workdir: Path, caplog: pytest.LogCaptureFixtur
         del game["origin"]
         del game["launch_price_kind"]
         del game["summary_fr"]
+        del game["price_history"]
     (workdir / "data.json").write_text(json.dumps(raw), encoding="utf-8")
     migrated = build.load_previous(workdir / "data.json")
     assert migrated is not None and migrated.schema_version == 8
@@ -729,6 +730,7 @@ def test_data_json_v7_migre_en_v8(workdir: Path) -> None:
     for game in raw["games"]:
         del game["launch_price_kind"]
         del game["summary_fr"]
+        del game["price_history"]
     (workdir / "data.json").write_text(json.dumps(raw), encoding="utf-8")
     migrated = build.load_previous(workdir / "data.json")
     assert migrated is not None and migrated.schema_version == 8

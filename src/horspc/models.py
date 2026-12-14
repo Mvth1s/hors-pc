@@ -461,6 +461,13 @@ class EditionOut(_Output):
         return self
 
 
+class PricePointOut(_Output):
+    """Plus bas prix physique neuf relevé un jour donné, toutes éditions (v8)."""
+
+    date: date
+    price_cents: PositiveCents
+
+
 class GameOut(_Output):
     slug: Slug
     title: str
@@ -486,6 +493,7 @@ class GameOut(_Output):
     # Traduction automatique du résumé IGDB (v8) ; null pour un résumé manuel ou non traduit.
     summary_fr: str | None
     screenshots: list[ScreenshotOut] = Field(max_length=4)
+    price_history: list[PricePointOut]  # v8, ordre chronologique, une valeur par jour
     trailer_youtube_id: str | None = Field(pattern=r"^[A-Za-z0-9_-]{11}$")
 
     @model_validator(mode="after")
@@ -521,6 +529,13 @@ class GameOut(_Output):
         return self
 
     @model_validator(mode="after")
+    def _history(self) -> "GameOut":
+        days = [p.date for p in self.price_history]
+        if days != sorted(set(days)):
+            raise ValueError("price_history : dates uniques, dans l'ordre chronologique")
+        return self
+
+    @model_validator(mode="after")
     def _cover(self) -> "GameOut":
         expected = None if self.cover_image_id is None else f"covers/{self.slug}.webp"
         if self.cover_url != expected:
@@ -529,7 +544,8 @@ class GameOut(_Output):
 
 
 class DataFile(_Output):
-    """Contenu de site/data.json (schéma v8 : origine du prix de lancement, résumé traduit)."""
+    """Contenu de site/data.json (schéma v8 : origine du prix de lancement, résumé traduit,
+    historique des prix)."""
 
     schema_version: Literal[8] = 8
     generated_at: UtcDatetime
