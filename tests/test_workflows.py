@@ -489,3 +489,18 @@ def test_audit_une_seule_issue_ouverte_et_discord_non_bloquant() -> None:
     discord = steps["Notification Discord"]
     assert discord["continue-on-error"] is True
     assert "allowed_mentions: {parse: []}" in discord["run"]
+
+
+def test_coverage_sur_build_complet_seulement() -> None:
+    job = workflow()["jobs"]["coverage"]
+    assert job["needs"] == "build"
+    assert not runs(job["if"], "push")
+    assert not runs(job["if"], "workflow_dispatch", dry_run=True)
+    for event in FULL_EVENTS:
+        assert runs(job["if"], event)
+    assert job["permissions"] == {"contents": "read", "issues": "write"}
+
+
+def test_coverage_jsonl_commite_par_le_build() -> None:
+    commit = next(s for s in executed_steps("schedule") if "git commit" in s.get("run", ""))
+    assert "data/coverage.jsonl" in commit["run"]
