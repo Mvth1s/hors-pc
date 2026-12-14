@@ -723,6 +723,7 @@ def test_pas_de_courbe_avec_un_seul_releve(site: Path) -> None:
         ((5999, 4499, 5299, 4999), False, False),  # 44,99 € déjà vu
         ((5999, 5499, 4999), False, False),  # trop peu de relevés
         ((5999, 5499, 5299, 4999), True, False),  # offre à vérifier
+        ((4999, 4999, 4999, 4999), False, False),  # prix stable : pas un plus bas
     ],
 )
 def test_badge_plus_bas_historique(site: Path, prices, stale: bool, expected: bool) -> None:

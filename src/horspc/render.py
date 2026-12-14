@@ -556,15 +556,16 @@ HISTORIC_LOW_MIN_DAYS = 4
 
 
 def historic_low(game: GameOut) -> bool:
-    """Offre retenue à jour, physique, relevée au dernier jour de l'historique, et au plus bas
-    de tout l'historique (au moins HISTORIC_LOW_MIN_DAYS jours de relevés)."""
+    """Offre retenue à jour, physique, relevée au dernier jour de l'historique, et strictement
+    sous tous les relevés précédents (au moins HISTORIC_LOW_MIN_DAYS jours) : un prix stable
+    depuis le début n'est pas un « plus bas historique »."""
     offer = game.best_offer
     points = game.price_history
     if offer is None or offer.stale or offer.format != "physical":
         return False
     if len(points) < HISTORIC_LOW_MIN_DAYS or points[-1].date != offer.observed_at:
         return False
-    return offer.price_cents <= min(p.price_cents for p in points)
+    return offer.price_cents < min(p.price_cents for p in points[:-1])
 
 
 def _badges(game: GameOut, today: date) -> str:
@@ -825,7 +826,7 @@ def _history_section(game: GameOut) -> str:
         f'aria-label="{_a(summary)}" xmlns="http://www.w3.org/2000/svg">'
         f'<line class="axis" x1="{CHART_PAD}" y1="{base}" x2="{CHART_W - CHART_PAD}" '
         f'y2="{base}"/><polyline points="{line}"/>{dots}{labels}</svg>'
-        f"<figcaption>{_e(summary)} Plus bas prix physique neuf relevé chaque semaine, "
+        f"<figcaption>{_e(summary)} Plus bas prix physique neuf à chaque relevé, "
         "toutes éditions, port exclu.</figcaption></figure>"
         "<details><summary>Voir les relevés</summary>"
         '<table class="history"><thead><tr><th scope="col">Date</th>'
