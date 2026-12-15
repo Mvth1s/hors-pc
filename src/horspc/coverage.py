@@ -122,11 +122,19 @@ def compare(previous: dict[str, Any] | None, current: dict[str, Any]) -> list[Al
                     f"{since} (-{drop} %)",
                 )
             )
-        elif now["tracked"] and not now["ok"]:
+        elif now["tracked"] and not now["ok"] and _scraped(now):
             alerts.append(
                 Alert(source, f"{name} : {now['tracked']} fiches suivies, aucun prix relevé")
             )
     return alerts
+
+
+def _scraped(merchant: dict[str, Any]) -> bool:
+    """Le marchand a été relevé pendant ce run. Une source désactivée (Boulanger depuis
+    octobre 2026) garde ses fiches dans le cache de découverte sans aucun événement : ce n'est
+    pas une baisse de couverture."""
+    kinds = ("ok", "rejected", "error", "broken", "gone", "out_of_stock")
+    return any(merchant[k] for k in kinds)
 
 
 def markdown(current: dict[str, Any], previous: dict[str, Any] | None, alerts: list[Alert]) -> str:

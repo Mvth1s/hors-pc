@@ -63,12 +63,6 @@ def test_baisse_legere_ou_petite_base_sans_alerte():
     assert not coverage.compare(line("2026-11-30", leclerc=5), line("2026-12-07", leclerc=1))
 
 
-def test_aucun_prix_sur_marchand_suivi_alerte():
-    alerts = coverage.compare(None, line("2026-12-07", leclerc=0))
-    assert [a.merchant for a in alerts] == ["leclerc"]
-    assert "aucun prix relevé" in alerts[0].message
-
-
 def test_source_bloquee_alerte():
     snap = coverage.snapshot([], {"pixmania": "HTTP 403"}, discovered(pixmania=2), TODAY)
     assert "bloquée" in coverage.compare(None, snap)[0].message
@@ -114,3 +108,15 @@ def test_cli_sans_alerte_n_ecrit_rien(tmp_path):
 def test_cli_sans_historique(tmp_path, capsys):
     assert main(["coverage", "--path", str(tmp_path / "absent.jsonl")]) == 0
     assert "Pas encore" in capsys.readouterr().out
+
+
+def test_source_desactivee_sans_alerte() -> None:
+    """Fiches encore dans le cache, mais aucun événement : source non relevée (désactivée)."""
+    snap = coverage.snapshot([], {}, discovered(boulanger=9), TODAY)
+    assert snap["merchants"]["boulanger"]["tracked"] == 9
+    assert coverage.compare(None, snap) == []
+
+
+def test_releve_sans_aucun_prix_alerte() -> None:
+    snap = coverage.snapshot(events("pixmania", rejected=3), {}, discovered(pixmania=3), TODAY)
+    assert "aucun prix relevé" in coverage.compare(None, snap)[0].message
