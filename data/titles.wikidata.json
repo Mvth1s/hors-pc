@@ -1,1 +1,637 @@
-{}
+{
+  "103315": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "106109": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q56275401"
+  },
+  "110057": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "115653": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q61897498"
+  },
+  "116419": {
+    "checked": "2026-12-15",
+    "fr": "Cadence of Hyrule",
+    "qid": "Q62128701"
+  },
+  "116795": {
+    "checked": "2026-12-15",
+    "fr": "Mario et Sonic aux Jeux olympiques de Tokyo 2020",
+    "qid": "Q64300457"
+  },
+  "117934": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "122237": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "122338": {
+    "checked": "2026-12-15",
+    "fr": "Ring Fit Adventure",
+    "qid": "Q69557147"
+  },
+  "124953": {
+    "checked": "2026-12-15",
+    "fr": "Root Film",
+    "qid": "Q105956418"
+  },
+  "128069": {
+    "checked": "2026-12-15",
+    "fr": "Pokémon Donjon Mystère : Équipe de secours DX",
+    "qid": "Q81650917"
+  },
+  "128307": {
+    "checked": "2026-12-15",
+    "fr": "Le Retour de Détective Pikachu",
+    "qid": "Q119833218"
+  },
+  "134587": {
+    "checked": "2026-12-15",
+    "fr": "Destruction AllStars",
+    "qid": "Q96240040"
+  },
+  "135142": {
+    "checked": "2026-12-15",
+    "fr": "New Pokémon Snap",
+    "qid": "Q96357198"
+  },
+  "135828": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "137131": {
+    "checked": "2026-12-15",
+    "fr": "Just Dance 2021",
+    "qid": "Q98657399"
+  },
+  "138343": {
+    "checked": "2026-12-15",
+    "fr": "Hyrule Warriors : L'Ère du Fléau",
+    "qid": "Q98969837"
+  },
+  "138952": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "139570": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "139969": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "142814": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "143059": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "143609": {
+    "checked": "2026-12-15",
+    "fr": "Mario Golf : Super Rush",
+    "qid": "Q105552962"
+  },
+  "143614": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q861205"
+  },
+  "143617": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q48742831"
+  },
+  "144051": {
+    "checked": "2026-12-15",
+    "fr": "Pokémon Diamant Étincelant et Perle Scintillante",
+    "qid": "Q105688759"
+  },
+  "144052": {
+    "checked": "2026-12-15",
+    "fr": "Pokémon Diamant Étincelant et Perle Scintillante",
+    "qid": "Q105688759"
+  },
+  "144207": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "144821": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "144940": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "146442": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "146762": {
+    "checked": "2026-12-15",
+    "fr": "L'Atelier du jeu vidéo",
+    "qid": "Q106725413"
+  },
+  "147480": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "147794": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "152199": {
+    "checked": "2026-12-15",
+    "fr": "Just Dance 2022",
+    "qid": "Q99477498"
+  },
+  "152206": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "152214": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "152354": {
+    "checked": "2026-12-15",
+    "fr": "Mario Party Superstars",
+    "qid": "Q107250201"
+  },
+  "152358": {
+    "checked": "2026-12-15",
+    "fr": "WarioWare: Get It Together!",
+    "qid": "Q107255671"
+  },
+  "154788": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "163146": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "163828": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "166489": {
+    "checked": "2026-12-15",
+    "fr": "Cérébrale Académie : Bataille de méninges",
+    "qid": "Q108382102"
+  },
+  "172426": {
+    "checked": "2026-12-15",
+    "fr": "Chocobo GP",
+    "qid": "Q108749729"
+  },
+  "175849": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "191396": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q30589355"
+  },
+  "191398": {
+    "checked": "2026-12-15",
+    "fr": "Mario Strikers : Battle League Football",
+    "qid": "Q110876089"
+  },
+  "191411": {
+    "checked": "2026-12-15",
+    "fr": "Xenoblade Chronicles 3",
+    "qid": "Q110875814"
+  },
+  "191930": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "195094": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "195520": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "198385": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "201784": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "210909": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q112283962"
+  },
+  "211316": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "216318": {
+    "checked": "2026-12-15",
+    "fr": "Just Dance 2023 Edition",
+    "qid": "Q107285133"
+  },
+  "216551": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "217550": {
+    "checked": "2026-12-15",
+    "fr": "Fire Emblem Engage",
+    "qid": "Q113956929"
+  },
+  "217556": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "228528": {
+    "checked": "2026-12-15",
+    "fr": "Bayonetta Origins: Cereza and the Lost Demon",
+    "qid": "Q115641643"
+  },
+  "236658": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "248295": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "252986": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "254327": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "254328": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "254340": {
+    "checked": "2026-12-15",
+    "fr": "Princess Peach: Showtime!",
+    "qid": "Q119833226"
+  },
+  "254341": {
+    "checked": "2026-12-15",
+    "fr": "WarioWare: Move It!",
+    "qid": "Q119821345"
+  },
+  "254851": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "255335": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "255901": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "256202": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "25795": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q28127248"
+  },
+  "258256": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "261154": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "266674": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q1574163"
+  },
+  "266690": {
+    "checked": "2026-12-15",
+    "fr": "Paper Mario : La Porte Millénaire",
+    "qid": "Q1075255"
+  },
+  "266725": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "26759": {
+    "checked": "2026-12-15",
+    "fr": "Arms",
+    "qid": "Q28312454"
+  },
+  "26761": {
+    "checked": "2026-12-15",
+    "fr": "Splatoon 2",
+    "qid": "Q28129061"
+  },
+  "271399": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "274885": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "279251": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "282055": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "287580": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "287854": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "287856": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "291538": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "292144": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "297041": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "300751": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "306137": {
+    "checked": "2026-12-15",
+    "fr": "Mario & Luigi : L'épopée fraternelle",
+    "qid": "Q126722673"
+  },
+  "306143": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "306148": {
+    "checked": "2026-12-15",
+    "fr": "Super Mario Party Jamboree",
+    "qid": "Q126723011"
+  },
+  "306150": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "306924": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q131521642"
+  },
+  "308052": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "314941": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "317554": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "317888": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "324758": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "330227": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "337030": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "338085": {
+    "checked": "2026-12-15",
+    "fr": "Hyrule Warriors : Les Chroniques du sceau",
+    "qid": "Q133804382"
+  },
+  "338087": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q133808355"
+  },
+  "353783": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "356845": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "366880": {
+    "checked": "2026-12-15",
+    "fr": "Mario Tennis Fever",
+    "qid": "Q136231667"
+  },
+  "366893": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q136231470"
+  },
+  "371137": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "371252": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "37135": {
+    "checked": "2026-12-15",
+    "fr": "Yoshi’s Crafted World",
+    "qid": "Q30612356"
+  },
+  "371418": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "37179": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q53866629"
+  },
+  "380652": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "400095": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q139584447"
+  },
+  "400709": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q139683849"
+  },
+  "401103": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "404058": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q140036775"
+  },
+  "404063": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "405460": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q140140365"
+  },
+  "408719": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q141391458"
+  },
+  "409690": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q141446680"
+  },
+  "412641": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  },
+  "417186": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q141391404"
+  },
+  "55192": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": "Q55099174"
+  },
+  "76888": {
+    "checked": "2026-12-15",
+    "fr": "Bayonetta 3",
+    "qid": "Q44997696"
+  },
+  "89550": {
+    "checked": "2026-12-15",
+    "fr": null,
+    "qid": null
+  }
+}
