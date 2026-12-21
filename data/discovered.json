@@ -1225,8 +1225,8 @@
     "indie-gems-bundle-nonograms-edition": {
       "switch": {
         "checked": {
-          "leclerc": "2026-12-07",
-          "pixmania": "2026-12-07"
+          "leclerc": "2026-12-21",
+          "pixmania": "2026-12-21"
         },
         "eans": [],
         "sources": {}
@@ -1623,6 +1623,9 @@
         "eans": [
           "0045496429287"
         ],
+        "out_of_stock": {
+          "pixmania": "2026-12-21"
+        },
         "sources": {
           "leclerc": "https://www.e.leclerc/fp/kirby-et-le-monde-oublie-switch-0045496429287",
           "pixmania": "https://www.pixmania.com/fr/fr/kirby-et-le-monde-oublie-jeu-nintendo-switch-97125.html"
@@ -1633,7 +1636,7 @@
       "switch2": {
         "checked": {
           "leclerc": "2026-12-07",
-          "pixmania": "2026-12-07"
+          "pixmania": "2026-12-21"
         },
         "eans": [
           "0045496315986"
@@ -2121,7 +2124,7 @@
         ],
         "out_of_stock": {
           "leclerc": "2026-12-15",
-          "pixmania": "2026-12-15"
+          "pixmania": "2026-12-21"
         },
         "sources": {
           "leclerc": "https://www.e.leclerc/fp/metroid-dread-switch-0045496428471",
@@ -2171,8 +2174,7 @@
           "0045496478926"
         ],
         "out_of_stock": {
-          "leclerc": "2026-12-15",
-          "pixmania": "2026-12-15"
+          "leclerc": "2026-12-15"
         },
         "sources": {
           "leclerc": "https://www.e.leclerc/fp/metroid-prime-remastered-switch-0045496478926",
@@ -2424,9 +2426,6 @@
         "eans": [
           "0045496510732"
         ],
-        "out_of_stock": {
-          "pixmania": "2026-12-15"
-        },
         "sources": {
           "boulanger": "https://www.boulanger.com/ref/1180504",
           "leclerc": "https://www.e.leclerc/fp/pokemon-ecarlate-switch-0045496510732",
@@ -3513,7 +3512,7 @@
       "switch": {
         "checked": {
           "leclerc": "2026-11-23",
-          "pixmania": "2026-12-07"
+          "pixmania": "2026-12-21"
         },
         "eans": [
           "0045496422615"

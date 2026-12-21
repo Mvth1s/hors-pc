@@ -11,7 +11,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: 34-sports-games-world-edition
   title: '34 Sports Games: World Edition'
@@ -23,7 +23,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: 3d-minigolf
   title: 3D MiniGolf
@@ -33,7 +33,7 @@
   - platform: ps5
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: 40-sports-games-in-1
   title: 40 Sports Games in 1
@@ -45,7 +45,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: 60-in-1-game-collection
   title: 60-in-1 Game Collection
@@ -55,7 +55,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: alice-gear-aegis-cs-concerto-of-simulatrix
   title: 'Alice Gear Aegis CS: Concerto of Simulatrix'
@@ -67,7 +67,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: arcade-game-zone
   title: Arcade Game Zone
@@ -79,7 +79,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: arms
   title: Arms
@@ -89,7 +89,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: bakugan-champions-of-vestroia
   title: 'Bakugan: Champions de Vestroia'
@@ -109,7 +109,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: bayonetta-3
   title: Bayonetta 3
@@ -119,7 +119,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: bayonetta-origins-cereza-and-the-lost-demon
   title: 'Bayonetta Origins: Cereza and the Lost Demon'
@@ -149,7 +149,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: boardwalk-arcade-2
   title: Boardwalk Arcade 2
@@ -159,7 +159,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: bus-simulator-city-ride
   title: Bus Simulator City Ride
@@ -179,7 +179,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: care-bears-unlock-the-magic
   title: 'Care Bears: Unlock the Magic'
@@ -191,7 +191,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: cartoon-network-battle-crashers
   title: 'Cartoon Network: Battle Crashers'
@@ -201,7 +201,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-11-23'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: cat-rescue-story
   title: Cat Rescue Story
@@ -221,7 +221,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: cocomelon-play-with-jj
   title: 'CoComelon: Play with JJ'
@@ -231,7 +231,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: construction-machines-simulator
   title: Construction Machines Simulator
@@ -241,7 +241,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: dc-super-hero-girls-teen-power
   title: 'DC Super Hero Girls: Teen Power'
@@ -251,7 +251,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: demon-throttle
   title: Demon Throttle
@@ -271,7 +271,7 @@
   - platform: ps5
     aliases: []
   first_seen: '2026-11-16'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: detective-pikachu-returns
   title: Le Retour de Détective Pikachu
@@ -281,17 +281,17 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: dino-ranch-ride-to-the-rescue
   title: 'Dino Ranch: Mission Sauvetage'
-  title_source: nom_leclerc
+  title_source: titre_francais_igdb
   igdb_id: 254851
   editions:
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: donkey-kong-country-returns-hd
   title: Donkey Kong Country Returns HD
@@ -301,7 +301,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: ea-sports-ufc-5
   title: EA Sports UFC 5
@@ -313,7 +313,7 @@
   - platform: xbox_series
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: ea-sports-ufc-6
   title: EA Sports UFC 6
@@ -325,17 +325,17 @@
   - platform: xbox_series
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: emio-the-smiling-man-famicom-detective-club
   title: 'Emio – L''Homme au sourire : Famicom Detective Club'
-  title_source: nom_leclerc
+  title_source: titre_francais_igdb
   igdb_id: 308052
   editions:
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: endless-ocean-luminous
   title: 'Endless Ocean: Luminous'
@@ -345,7 +345,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: family-trainer
   title: Family Trainer
@@ -355,7 +355,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: farmers-vs-zombies
   title: Farmers vs Zombies
@@ -367,7 +367,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: farming-simulator-20
   title: Farming Simulator 20
@@ -377,7 +377,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: farming-simulator-kids
   title: Farming Simulator Kids
@@ -387,7 +387,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: fire-emblem-engage
   title: Fire Emblem Engage
@@ -407,7 +407,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: fitness-boxing-2-rhythm-and-exercise
   title: 'Fitness Boxing 2: Rhythm & Exercise'
@@ -417,7 +417,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: fitness-boxing-3-your-personal-trainer
   title: 'Fitness Boxing 3: Your Personal Trainer'
@@ -427,7 +427,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: fitness-boxing-feat-hatsune-miku
   title: Fitness Boxing feat. Hatsune Miku
@@ -440,15 +440,15 @@
   last_seen: '2026-11-30'
   missed_runs: 2
 - slug: game-builder-garage
-  title: L’Atelier du jeu vidéo
-  title_source: titre_francais_igdb
+  title: L'Atelier du jeu vidéo
+  title_source: titre_wikidata
   igdb_id: 146762
   editions:
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-07'
-  missed_runs: 1
+  last_seen: '2026-12-21'
+  missed_runs: 0
 - slug: gear-dot-club-unlimited
   title: Gear.Club Unlimited
   title_source: nom_igdb
@@ -467,7 +467,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: god-of-war-laufey
   title: God of War Laufey
@@ -487,7 +487,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: hidden-objects-collection-5-detective-stories
   title: 'Hidden Objects Collection 5: Detective Stories'
@@ -497,8 +497,8 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-07'
-  missed_runs: 1
+  last_seen: '2026-12-21'
+  missed_runs: 0
 - slug: hyrule-warriors-age-of-calamity
   title: 'Hyrule Warriors : L''Ère du Fléau'
   title_source: titre_wikidata
@@ -517,7 +517,7 @@
   - platform: switch2
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: indie-gems-bundle-nonograms-edition
   title: Indie Gems Bundle - Nonograms edition
@@ -527,7 +527,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-12-07'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: instant-chef-party
   title: Instant Chef Party
@@ -537,7 +537,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: instant-sports-all-stars
   title: 'Instant Sports: All-Stars'
@@ -549,7 +549,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: instant-sports-paradise
   title: Instant Sports Paradise
@@ -559,7 +559,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: instant-sports-summer-games
   title: Instant Sports Summer Games
@@ -569,7 +569,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: instant-sports-tennis
   title: Instant Sports Tennis
@@ -579,7 +579,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: instant-sports-winter-games
   title: Instant Sports Winter Games
@@ -589,7 +589,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: just-dance-2019
   title: Just Dance 2019
@@ -599,7 +599,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: just-dance-2021
   title: Just Dance 2021
@@ -611,7 +611,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: just-dance-2022
   title: Just Dance 2022
@@ -623,7 +623,7 @@
   - platform: xbox_series
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: just-dance-2023-edition
   title: Just Dance 2023 Edition
@@ -635,7 +635,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: just-dance-2024-edition
   title: Just Dance 2024 Edition
@@ -659,7 +659,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: just-dance-decades-of-hits
   title: 'Just Dance: Decades of Hits'
@@ -681,7 +681,7 @@
   - platform: ps5
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: kirby-and-the-world-beyond
   title: Kirby and the World Beyond
@@ -703,7 +703,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: lets-sing-2025
   title: Let's Sing 2025
@@ -779,7 +779,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: maestro
   title: Maestro
@@ -819,7 +819,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: mario-party-superstars
   title: Mario Party Superstars
@@ -829,7 +829,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: mario-strikers-battle-league
   title: 'Mario Strikers: Battle League Football'
@@ -879,7 +879,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: nickelodeon-kart-racers
   title: Nickelodeon Kart Racers
@@ -899,7 +899,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: paper-mario-the-thousand-year-door
   title: 'Paper Mario : La Porte Millénaire'
@@ -909,7 +909,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: path-of-mystery-a-brush-with-death
   title: 'Path of Mystery: A Brush with Death'
@@ -919,7 +919,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: pocoyo-party
   title: Pocoyo Party
@@ -949,7 +949,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: pokemon-pokopia
   title: Pokémon Pokopia
@@ -969,7 +969,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: pokemon-shining-pearl
   title: Pokémon Diamant Étincelant et Perle Scintillante
@@ -979,7 +979,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: pokemon-violet
   title: Pokémon Violet
@@ -989,7 +989,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: pretty-princess-magical-garden-island
   title: 'Pretty Princess: Magical Garden Island'
@@ -999,7 +999,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: princess-peach-showtime
   title: 'Princess Peach: Showtime!'
@@ -1019,7 +1019,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: puzzle-bobble-3d-vacation-odyssey
   title: 'Puzzle Bobble 3D: Vacation Odyssey'
@@ -1029,7 +1029,7 @@
   - platform: ps5
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: ring-fit-adventure
   title: Ring Fit Adventure
@@ -1049,7 +1049,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: rpg-maker-with
   title: RPG Maker With
@@ -1061,7 +1061,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: samba-de-amigo-party-central
   title: 'Samba de Amigo: Party Central'
@@ -1071,7 +1071,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: sophias-animal-clinic-mission-wildlife-park
   title: 'Sophia’s Animal Clinic: Mission Wildlife Park'
@@ -1081,7 +1081,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: splatoon-2
   title: Splatoon 2
@@ -1121,7 +1121,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: super-mario-rpg
   title: Super Mario RPG
@@ -1131,7 +1131,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: super-monkey-ball-banana-rumble
   title: 'Super Monkey Ball: Banana Rumble'
@@ -1141,7 +1141,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: survival-kids
   title: Survival Kids
@@ -1151,7 +1151,7 @@
   - platform: switch2
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: sushi-striker-the-way-of-sushido
   title: 'Sushi Striker: The Way of Sushido'
@@ -1161,7 +1161,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: tamagotchi-plaza
   title: Tamagotchi Plaza
@@ -1171,7 +1171,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: the-legend-of-zelda-ocarina-of-time
   title: 'The Legend of Zelda: Ocarina of Time'
@@ -1201,7 +1201,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: turbo-boost-racing
   title: Turbo Boost Racing
@@ -1221,7 +1221,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: until-dawn-2
   title: Until Dawn 2
@@ -1241,7 +1241,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: warioware-get-it-together
   title: 'WarioWare: Get It Together!'
@@ -1251,7 +1251,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: warioware-move-it
   title: 'WarioWare: Move It!'
@@ -1273,7 +1273,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: wildshade-unicorn-champions
   title: 'Wildshade: Unicorn Champions'
@@ -1295,7 +1295,7 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
 - slug: yoshis-crafted-world
   title: Yoshi's Crafted World
@@ -1315,5 +1315,5 @@
   - platform: switch
     aliases: []
   first_seen: '2026-10-31'
-  last_seen: '2026-12-15'
+  last_seen: '2026-12-21'
   missed_runs: 0
