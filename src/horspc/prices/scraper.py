@@ -78,6 +78,22 @@ def out_of_stock(discovered: dict[str, Any]) -> dict[tuple[str, str], tuple[str,
     return found
 
 
+def in_stock(
+    history: Iterable[ScrapedObservation], discovered: dict[str, Any]
+) -> list[ScrapedObservation]:
+    """Écarte les relevés dépassés par une rupture constatée ensuite chez le même marchand.
+
+    Au retour du stock, le constat est effacé (Scraper.run) et le nouveau relevé s'affiche.
+    """
+
+    def ended(obs: ScrapedObservation) -> bool:
+        entry = discovered.get("games", {}).get(obs.slug, {}).get(obs.platform, {})
+        day = (entry.get("out_of_stock") or {}).get(obs.merchant)
+        return day is not None and obs.observed_at <= date.fromisoformat(day)
+
+    return [obs for obs in history if not ended(obs)]
+
+
 def load_history(path: Path) -> list[ScrapedObservation]:
     if not path.exists():
         return []
@@ -332,8 +348,9 @@ class Scraper:
             return None
         try:
             return src.PARSERS[source](response.text)
-        except src.MissingData as exc:
-            self.fetcher.record(source, "broken", url, str(exc))
+        except (src.MissingData, AttributeError, TypeError, ValueError) as exc:
+            # Une fiche d'une forme inattendue ne doit pas arrêter toute la mise à jour.
+            self.fetcher.record(source, "broken", url, str(exc)[:120])
             return None
 
     def _same_game(
@@ -388,11 +405,15 @@ class Scraper:
         ):
             if due(source):
                 step()
-                entry["checked"][source] = today.isoformat()
+                self._mark_checked(entry, source, today)
         if leclerc and "leclerc" not in entry["sources"] and entry["eans"]:
             self._discover_leclerc(game, platform, entry)
         if leclerc:
-            entry["checked"]["leclerc"] = today.isoformat()
+            self._mark_checked(entry, "leclerc", today)
+
+    def _mark_checked(self, entry: dict[str, Any], source: str, today: date) -> None:
+        if source not in self.fetcher.blocked:  # bloquée : rien n'a été cherché, à refaire
+            entry["checked"][source] = today.isoformat()
 
     def _add_ean(self, entry: dict[str, Any], ean: str) -> None:
         if ean not in entry["eans"]:

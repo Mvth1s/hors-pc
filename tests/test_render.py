@@ -270,6 +270,13 @@ def test_offre_valide_et_offre_perimee(site: Path) -> None:
     assert "Prix à vérifier" in stale_page
 
 
+def test_precommande_annoncee_comme_telle(site: Path) -> None:
+    day = date(2026, 10, 20)
+    render(site, [game("futur", offer=offer(day, stale=False), release_date="2026-12-01")])
+    data = game_jsonld((site / GAMES_DIR / "futur" / "index.html").read_text(encoding="utf-8"))
+    assert data["offers"]["availability"] == "https://schema.org/PreOrder"
+
+
 def test_jeu_sorti_sur_pc_ni_liste_ni_page(site: Path) -> None:
     render(site, [game("reste"), game("parti")])
     render(site, [game("reste"), game("parti", pc_status="released")])

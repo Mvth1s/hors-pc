@@ -630,6 +630,23 @@ def scraped(slug: str, observed_at: date) -> ScrapedObservation:
     )
 
 
+def test_prix_releve_avant_une_rupture_non_affiche(workdir: Path) -> None:
+    line = scraped("astro-bot", date(2026, 10, 10)).model_dump_json()
+    (workdir / "prices.scraped.jsonl").write_text(line + "\n", encoding="utf-8")
+
+    def leclerc_shown(out_of_stock: dict[str, str]) -> bool:
+        edition = {"eans": [], "sources": {}, "checked": {}, "out_of_stock": out_of_stock}
+        discovered = {"schema": 2, "games": {"astro-bot": {"ps5": edition}}}
+        (workdir / "discovered.json").write_text(json.dumps(discovered), encoding="utf-8")
+        game = next(g for g in run(workdir, None).games if g.slug == "astro-bot")
+        assert len(game.price_history) == 1  # la courbe garde le relevé
+        return game.best_offer is not None and game.best_offer.merchant == "E.Leclerc"
+
+    assert leclerc_shown({})
+    assert leclerc_shown({"pixmania": "2026-10-15"})  # rupture chez un autre marchand
+    assert not leclerc_shown({"leclerc": "2026-10-15"})
+
+
 def test_jeu_decouvert_affiche_seulement_avec_une_offre_a_jour() -> None:
     cat = build.merge_catalog(
         GAMES,
