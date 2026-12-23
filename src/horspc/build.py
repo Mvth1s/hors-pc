@@ -3,7 +3,7 @@
 import json
 import logging
 import os
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Container, Iterable
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
@@ -158,6 +158,7 @@ def build_data(
     ruptures: dict[tuple[str, str], tuple[str, date]] | None = None,
     scraped: Iterable[ScrapedObservation] = (),
     french: Callable[[str, str], str | None] | None = None,
+    sold_out: Container[tuple[str, str, str]] = (),
 ) -> DataFile:
     """Assemble et valide le contenu de data.json.
 
@@ -166,7 +167,8 @@ def build_data(
     calcul de `offer.stale`. `cover_ids` donne, par slug, l'image_id de la jaquette présente
     dans site/covers/ (absent ou None : pas de jaquette) ; `screen_ids`, les image_id des
     captures présentes dans site/screens/<slug>/. `ruptures` : par (slug, plateforme), la
-    source et la date d'une fiche trouvée sans offre en ligne (affichée sans autre offre).
+    source et la date d'une fiche trouvée sans offre en ligne (affichée sans autre offre) ;
+    `sold_out` : toutes les ruptures, pour l'historique (history.daily_lows).
     """
     ruptures = ruptures or {}
     scraped = list(scraped)
@@ -184,7 +186,9 @@ def build_data(
             "launch_price_kind": None if game.launch_price is None else "manual",
             "price_history": [
                 {"date": day, "price_cents": cents}
-                for day, cents in price_history.daily_lows(game.slug, game.platforms, scraped)
+                for day, cents in price_history.daily_lows(
+                    game.slug, game.platforms, scraped, sold_out
+                )
             ],
             **_cover_fields(game.slug, cover_ids.get(game.slug)),
             **_igdb_fields(info, previous.get(game.slug), now),
@@ -377,6 +381,7 @@ def run(
         scraper.out_of_stock(known),
         history,
         french,
+        scraper.sold_out(known),
     )
     write_data(data, output_path)
     if translator is not None:

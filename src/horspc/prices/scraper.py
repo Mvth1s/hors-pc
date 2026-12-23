@@ -78,6 +78,16 @@ def out_of_stock(discovered: dict[str, Any]) -> dict[tuple[str, str], tuple[str,
     return found
 
 
+def sold_out(discovered: dict[str, Any]) -> set[tuple[str, str, str]]:
+    """Toutes les ruptures en cours : (slug, plateforme, marchand)."""
+    return {
+        (slug, platform, merchant)
+        for slug, editions in discovered.get("games", {}).items()
+        for platform, entry in editions.items()
+        for merchant in entry.get("out_of_stock") or {}
+    }
+
+
 def in_stock(
     history: Iterable[ScrapedObservation], discovered: dict[str, Any]
 ) -> list[ScrapedObservation]:
