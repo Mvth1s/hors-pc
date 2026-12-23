@@ -8,6 +8,7 @@ import html
 import json
 import re
 import shutil
+import unicodedata
 from datetime import UTC, date, datetime, time, timedelta
 from email.utils import format_datetime
 from pathlib import Path
@@ -95,7 +96,8 @@ def render_site(data: DataFile, site_dir: Path, redirects: dict[str, str] | None
             text = _replace(text, "head", _index_head(text, games))
             text = _replace(text, "updated", _updated_line(data))
             text = _replace(text, "count", _count(len(games)))
-            cards = (_card(g, i, generated) for i, g in enumerate(games))
+            by_price = sorted(games, key=_default_order)
+            cards = (_card(g, i, generated) for i, g in enumerate(by_price))
             text = _replace(text, "grid", "\n".join(cards))
         else:
             text = _replace(text, "head", _page_head(text, url))
@@ -502,6 +504,13 @@ def _sort_values(offer: OfferOut | None) -> dict[str, Any]:
         "discount": None if offer is None else offer.discount_pct,
         "format": "" if offer is None else FORMATS_SHORT[offer.format],
     }
+
+
+def _default_order(game: GameOut) -> tuple[bool, int, str]:
+    """Tri par défaut d'app.js (prix, puis titre) : la grille ne bouge pas au chargement."""
+    price = _sort_values(game.best_offer)["price"]
+    title = unicodedata.normalize("NFKD", game.title).encode("ascii", "ignore").decode().lower()
+    return price is None, price or 0, title
 
 
 def _sort_attrs(game: GameOut) -> str:

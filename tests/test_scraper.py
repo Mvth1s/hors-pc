@@ -1,8 +1,9 @@
 """Relevé automatique : fiches figées par enseigne, aucune requête réseau réelle."""
 
 import json
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
+from functools import partial
 from pathlib import Path
 
 import httpx
@@ -14,6 +15,7 @@ from horspc.models import Edition, GameEntry, Platform, PriceObservation, Scrape
 from horspc.prices import ManualPriceProvider, probe
 from horspc.prices import sources as src
 from horspc.prices.fetch import SERVER_ERRORS, Fetcher, SourceBlocked
+from horspc.prices.history import daily_lows
 from horspc.prices.matching import title_matches
 from horspc.prices.scraper import (
     RETRY_DAYS,
@@ -23,6 +25,7 @@ from horspc.prices.scraper import (
     load_history,
     write_history,
 )
+from horspc.prices.selection import RECENT_DAYS
 from horspc.render import merchant_label
 from horspc.robots import RobotsCache
 from tests.conftest import FIXTURES, TODAY
@@ -378,6 +381,26 @@ def scraped(**kw) -> ScrapedObservation:
         "observed_at": TODAY,
     }
     return ScrapedObservation.model_validate(base | kw)
+
+
+def test_marchand_absent_un_jour_garde_son_dernier_prix() -> None:
+    """Sans relevé de Leclerc le 2e jour, le prix ne « remonte » pas pour « baisser » au retour."""
+    first, second, third = (TODAY - timedelta(days=n) for n in (14, 7, 0))
+    pixmania = {"merchant": "pixmania", "seller": "ZONA DE JUEGO", "url": PIXMANIA_FP}
+    history = [
+        scraped(price="44.99", observed_at=first),
+        scraped(price="67.16", observed_at=first, **pixmania),
+        scraped(price="67.16", observed_at=second, **pixmania),
+        scraped(price="44.99", observed_at=third),
+    ]
+    lows = partial(daily_lows, "mario-kart-world", ["switch2"])
+    assert lows(history) == [(first, 4499), (second, 4499), (third, 4499)]
+
+    # Rupture en cours chez Leclerc, ou relevé trop vieux : son prix n'est plus proposé.
+    sold_out = {("mario-kart-world", "switch2", "leclerc")}
+    assert lows(history[:3], sold_out) == [(first, 4499), (second, 6716)]
+    late = scraped(price="67.16", observed_at=first + timedelta(days=RECENT_DAYS), **pixmania)
+    assert lows([*history[:2], late])[-1] == (late.observed_at, 6716)
 
 
 def test_historique_une_ligne_par_jeu_marchand_et_jour(tmp_path: Path) -> None:

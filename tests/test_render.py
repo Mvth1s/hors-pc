@@ -741,6 +741,22 @@ def test_badge_plus_bas_historique(site: Path, prices, stale: bool, expected: bo
     assert ("Plus bas historique" in card(index, "Abba")) is expected
 
 
+def test_grille_deja_triee_par_prix(site: Path) -> None:
+    """Même ordre que le tri par défaut d'app.js : les images prioritaires sont les bonnes."""
+    day = date(2026, 10, 19)
+    render(
+        site,
+        [
+            game("zelda"),
+            game("cher", offer=offer(day, stale=False, price=5999)),
+            game("etoile", title="Étoile"),
+            game("bas", offer=offer(day, stale=False, price=1999)),
+        ],
+    )
+    index = (site / "index.html").read_text(encoding="utf-8")
+    assert re.findall(r'data-title="([^"]+)"', index) == ["Bas", "Cher", "Étoile", "Zelda"]
+
+
 def test_flux_rss_des_baisses(site: Path) -> None:
     day = date(2026, 10, 19)
     render(
