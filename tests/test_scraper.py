@@ -1247,3 +1247,30 @@ def test_historique_sans_prix_barre_n_ecrit_pas_le_champ(tmp_path: Path) -> None
     )
     first, second = path.read_text().splitlines()
     assert "list_price" not in first and '"list_price":"20"' in second
+
+
+@respx.mock
+def test_fiche_inattendue_notee_cassee_sans_arreter_la_mise_a_jour(
+    fetcher: Fetcher, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def parser(text: str) -> None:
+        raise AttributeError("'list' object has no attribute 'get'")
+
+    mock_robots()
+    respx.get(LECLERC_FP).respond(200, text="<html></html>")
+    monkeypatch.setitem(src.PARSERS, "leclerc", parser)
+    discovered = {"schema": 2, "games": {"mario-kart-world": {"switch2": {
+        "eans": [EAN_LECLERC], "sources": {"leclerc": LECLERC_FP}, "checked": {}
+    }}}}  # fmt: skip
+    observations, report = Scraper({"leclerc": True}, fetcher).run([MKW], {}, discovered, TODAY)
+    assert observations == [] and "broken" in {e["kind"] for e in report.events}
+
+
+@respx.mock
+def test_source_bloquee_recherchee_a_nouveau_au_prochain_run(fetcher: Fetcher) -> None:
+    mock_robots()
+    respx.route(host="www.e.leclerc").respond(403)
+    discovered = {"schema": 2, "games": {}}
+    _, report = Scraper({"leclerc": True}, fetcher).run([MKW], {}, discovered, TODAY)
+    assert "leclerc" in report.blocked
+    assert "leclerc" not in discovered["games"]["mario-kart-world"]["switch2"]["checked"]

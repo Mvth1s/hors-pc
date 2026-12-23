@@ -656,7 +656,7 @@ def _game_page(template: str, game: GameOut, url: str, generated: date) -> str:
         f'<meta name="description" content="{_a(description)}">\n'
         + _social(title, description, url, cover, "website")
         + "\n"
-        + _jsonld(_videogame(game, url))
+        + _jsonld(_videogame(game, url, generated))
         + "\n"
         + _jsonld(_breadcrumb(game, url))
         + '\n<script src="../../game.js" defer></script>'
@@ -910,7 +910,7 @@ def _gallery_section(game: GameOut) -> str:
     )
 
 
-def _videogame(game: GameOut, url: str) -> dict[str, Any]:
+def _videogame(game: GameOut, url: str, today: date) -> dict[str, Any]:
     data: dict[str, Any] = {
         "@context": "https://schema.org",
         "@type": "VideoGame",
@@ -949,7 +949,8 @@ def _videogame(game: GameOut, url: str) -> dict[str, Any]:
             "priceCurrency": "EUR",
             "priceValidUntil": (offer.observed_at + timedelta(days=RECENT_DAYS)).isoformat(),
             # Offre disponible au relevé ; le stock n'est pas suivi au-delà.
-            "availability": "https://schema.org/InStock",
+            "availability": "https://schema.org/"
+            + ("PreOrder" if is_upcoming(game, today) else "InStock"),
             "itemCondition": "https://schema.org/NewCondition",
             "url": str(offer.url),
             "seller": {"@type": "Organization", "name": offer.seller or offer.merchant},

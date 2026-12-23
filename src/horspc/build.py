@@ -336,7 +336,8 @@ def run(
         new, report = bot.run(catalog.games, names, discovered, now.date(), companies)
         history += new
         log.info("Relevé automatique : %d prix, sources bloquées : %s", report.ok, report.blocked)
-    provider = price_provider(catalog, history)
+    known = discovered if discovered is not None else scraper.load_discovered(discovered_path)
+    provider = price_provider(catalog, scraper.in_stock(history, known))
     shown = _visible(catalog, provider, now.date())
     site_dir = output_path.parent
     updates = []
@@ -373,9 +374,7 @@ def run(
         generated_at,
         {u.slug: u.image_id for u in updates},
         {u.slug: u.image_ids for u in screen_updates},
-        scraper.out_of_stock(
-            discovered if discovered is not None else scraper.load_discovered(discovered_path)
-        ),
+        scraper.out_of_stock(known),
         history,
         french,
     )
