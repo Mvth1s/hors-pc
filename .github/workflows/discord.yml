@@ -7,9 +7,10 @@ on:
     types: [opened, closed, reopened]
   issue_comment:
     types: [created]
-  # pull_request_target pour disposer du secret sur les PR de forks : aucun checkout, le code
-  # de la PR n'est jamais exécuté.
-  pull_request_target:
+  # pull_request et non pull_request_target, que GitHub bloque par défaut sur les dépôts publics
+  # (« Startup failure »). Sans accès au secret, les PR de forks ne sont pas notifiées ; celles
+  # de Dependabot le sont si DISCORD_WEBHOOK_URL existe aussi dans les secrets Dependabot.
+  pull_request:
     types: [opened, closed, reopened]
   release:
     types: [published]
@@ -44,7 +45,7 @@ jobs:
                {kind: (if .issue.pull_request then "Commentaire sur la PR" else "Commentaire sur l’issue" end),
                 number: .issue.number, title: .issue.title, url: .comment.html_url,
                 author: .comment.user.login, body: .comment.body, color: "info"}
-             elif $event == "pull_request_target" then
+             elif $event == "pull_request" then
                (if .action == "closed" and .pull_request.merged then {kind: "PR fusionnée", color: "merged"}
                 elif .action == "closed" then {kind: "PR fermée", color: "closed"}
                 elif .action == "reopened" then {kind: "PR rouverte", color: "reopened"}
