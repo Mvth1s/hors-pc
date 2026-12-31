@@ -200,7 +200,7 @@ def test_discord_evenements() -> None:
     assert on == {
         "issues": {"types": ["opened", "closed", "reopened"]},
         "issue_comment": {"types": ["created"]},
-        "pull_request_target": {"types": ["opened", "closed", "reopened"]},
+        "pull_request": {"types": ["opened", "closed", "reopened"]},
         "release": {"types": ["published"]},
     }
 
@@ -262,7 +262,7 @@ def test_update_notify_sans_mention() -> None:
             3066993,
         ),
         (
-            "pull_request_target",
+            "pull_request",
             {
                 "action": "closed",
                 "pull_request": {
